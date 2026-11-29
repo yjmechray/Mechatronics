@@ -3,20 +3,21 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
 <title>MAIA Mechatronics Quiz Engine</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Noto+Sans+KR:wght@400;600;700;900&display=swap');
-#maia-app{font-family:'Inter','Noto Sans KR',sans-serif;background:#f8fafc;color:#0f172a;-webkit-tap-highlight-color:transparent}
-.no-sb::-webkit-scrollbar{display:none}.no-sb{-ms-overflow-style:none;scrollbar-width:none}
+#maia-app{font-family:'Inter','Noto Sans KR',sans-serif;background:#f8fafc;color:#0f172a;-webkit-tap-highlight-color:transparent;overflow-x:hidden}
+#maia-app button{touch-action:manipulation}
+.no-sb::-webkit-scrollbar{display:none}.no-sb{-ms-overflow-style:none;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .wk-pill{transition:all .2s ease}
 .wk-pill.act-m{background:#2563eb;color:#fff;border-color:#2563eb;box-shadow:0 4px 12px -2px rgba(37,99,235,.35)}
 .wk-pill.act-f{background:#4f46e5;color:#fff;border-color:#4f46e5;box-shadow:0 4px 12px -2px rgba(79,70,229,.35)}
 .ls-tab.act-m{color:#2563eb;border-bottom-color:#2563eb;font-weight:800}
 .ls-tab.act-f{color:#4f46e5;border-bottom-color:#4f46e5;font-weight:800}
 .opt-btn{transition:all .2s ease}
-.opt-btn:not(:disabled):hover{border-color:#93c5fd;background:#eff6ff;transform:translateY(-1px)}
+@media(hover:hover){.opt-btn:not(:disabled):hover{border-color:#93c5fd;background:#eff6ff;transform:translateY(-1px)}}
 .opt-btn.ok{border-color:#22c55e;background:#f0fdf4;box-shadow:0 0 0 2px #22c55e}
 .opt-btn.bad{border-color:#ef4444;background:#fef2f2;box-shadow:0 0 0 2px #ef4444}
 .fade{animation:mFade .3s ease-out forwards}@keyframes mFade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
@@ -27,84 +28,84 @@
 .fc-face{position:absolute;inset:0;display:flex;flex-direction:column}
 </style>
 </head>
-<body class="bg-slate-50 m-0 p-0">
+<body class="bg-slate-50 m-0 p-0 overflow-x-hidden">
 <div id="maia-app" class="min-h-screen flex flex-col">
 
 <!-- Sticky Study Header -->
 <header id="hdr" class="hidden bg-white/95 backdrop-blur border-b border-slate-200 sticky top-0 z-30 shadow-sm">
-  <div class="max-w-5xl mx-auto px-4 pt-3">
-    <div class="flex items-center justify-between gap-2 mb-3">
-      <div class="flex items-center gap-2 min-w-0">
-        <button id="home-btn" type="button" class="flex items-center gap-1 bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 font-extrabold text-xs sm:text-sm px-3 py-2 rounded-xl shrink-0">
+  <div class="max-w-5xl mx-auto px-3 sm:px-4 pt-2.5 sm:pt-3">
+    <div class="flex items-center justify-between gap-2 mb-2 sm:mb-3">
+      <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
+        <button id="home-btn" type="button" aria-label="Back to Modes" class="flex items-center gap-1 bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 font-extrabold text-xs sm:text-sm px-2.5 sm:px-3 py-2 rounded-xl shrink-0 min-h-[38px]">
           <span>&#8592;</span><span class="hidden sm:inline">Modes</span>
         </button>
-        <span id="term-badge" class="text-[10px] sm:text-xs font-black uppercase px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-700 shrink-0">Midterms</span>
+        <span id="term-badge" class="text-[10px] sm:text-xs font-black uppercase px-2 sm:px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-700 shrink-0">Midterms</span>
         <h1 class="text-sm sm:text-xl font-black text-slate-800 truncate">Mechatronics</h1>
       </div>
-      <button id="mode-btn" type="button" class="text-xs sm:text-sm font-black bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white py-2.5 px-4 rounded-xl shadow-md flex items-center gap-1.5 shrink-0 uppercase tracking-wider">
+      <button id="mode-btn" type="button" class="text-[11px] sm:text-sm font-black bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white py-2 px-3 sm:py-2.5 sm:px-4 rounded-xl shadow-md flex items-center gap-1.5 shrink-0 uppercase tracking-wider min-h-[38px]">
         <span>&#8635;</span><span id="mode-txt">Flashcards</span>
       </button>
     </div>
     <!-- Compact W1/W2/W3 Week Pills -->
-    <div id="wk-nav" class="flex items-center gap-2 overflow-x-auto no-sb pb-2 -mx-4 px-4 sm:mx-0 sm:px-0"></div>
+    <div id="wk-nav" class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-sb snap-x pb-1.5 sm:pb-2 -mx-3 px-3 sm:mx-0 sm:px-0"></div>
     <!-- External Active Week Description Strip -->
-    <div id="wk-bar" class="hidden flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 mb-2">
-      <div class="flex items-center gap-2 min-w-0">
-        <span id="wk-tag" class="text-[11px] font-black uppercase px-2 py-0.5 rounded-md bg-blue-600 text-white shrink-0">W1</span>
-        <p id="wk-desc" class="text-xs sm:text-sm font-bold text-slate-700 truncate"></p>
+    <div id="wk-bar" class="hidden flex items-start sm:items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl px-2.5 sm:px-3 py-1.5 mb-1.5 sm:mb-2">
+      <div class="flex items-start sm:items-center gap-2 min-w-0">
+        <span id="wk-tag" class="text-[10px] sm:text-[11px] font-black uppercase px-2 py-0.5 rounded-md bg-blue-600 text-white shrink-0 mt-0.5 sm:mt-0">W1</span>
+        <p id="wk-desc" class="text-xs sm:text-sm font-bold text-slate-700 leading-snug break-words"></p>
       </div>
-      <span id="wk-cnt" class="text-[11px] font-bold text-slate-400 shrink-0"></span>
+      <span id="wk-cnt" class="text-[10px] sm:text-[11px] font-bold text-slate-400 shrink-0 pt-0.5 sm:pt-0"></span>
     </div>
     <!-- Lesson Tabs -->
-    <div id="ls-nav" class="flex overflow-x-auto no-sb gap-4 sm:gap-6 -mx-4 px-4 sm:mx-0 sm:px-0"></div>
+    <div id="ls-nav" class="flex overflow-x-auto no-sb snap-x gap-4 sm:gap-6 -mx-3 px-3 sm:mx-0 sm:px-0"></div>
   </div>
 </header>
 
-<main class="flex-grow max-w-5xl mx-auto w-full px-3 sm:px-4 py-6 sm:py-9">
+<main class="flex-grow max-w-5xl mx-auto w-full px-2.5 sm:px-4 py-4 sm:py-8">
 
   <!-- 1. Landing Page (Midterms vs Finals) -->
-  <section id="land" class="fade max-w-4xl mx-auto py-2 sm:py-6">
-    <div class="text-center mb-8">
-      <div class="inline-flex items-center gap-2 bg-white border border-slate-200 shadow-sm px-4 py-1.5 rounded-full mb-3">
-        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
-        <span class="text-xs font-extrabold uppercase tracking-widest text-slate-600">MAIA Study Hub &bull; Mechatronics</span>
+  <section id="land" class="fade max-w-4xl mx-auto py-1 sm:py-6">
+    <div class="text-center mb-5 sm:mb-8">
+      <div class="inline-flex items-center gap-2 bg-white border border-slate-200 shadow-sm px-3.5 py-1 rounded-full mb-2.5 sm:mb-3">
+        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+        <span class="text-[11px] sm:text-xs font-extrabold uppercase tracking-widest text-slate-600">MAIA Study Hub &bull; Mechatronics</span>
       </div>
-      <h1 class="text-3xl sm:text-5xl font-black text-slate-900 tracking-tight mb-2">Mechatronics Quiz Engine</h1>
-      <p class="text-sm sm:text-base font-medium text-slate-500 max-w-xl mx-auto">"I'm here to make your study lighter!" Pick an exam track for interactive drills and 3D flashcards.</p>
+      <h1 class="text-2xl sm:text-5xl font-black text-slate-900 tracking-tight mb-2">Mechatronics Quiz Engine</h1>
+      <p class="text-xs sm:text-base font-medium text-slate-500 max-w-xl mx-auto px-2">"I'm here to make your study lighter!" Pick an exam track for interactive drills and 3D flashcards.</p>
     </div>
 
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-      <button id="go-mid" type="button" class="group text-left bg-white rounded-3xl p-6 sm:p-8 border-2 border-slate-200 hover:border-blue-500 hover:-translate-y-1 shadow-sm hover:shadow-xl transition-all flex flex-col justify-between">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-5">
+      <button id="go-mid" type="button" class="group text-left bg-white rounded-3xl p-5 sm:p-8 border-2 border-slate-200 hover:border-blue-500 active:scale-[0.99] sm:hover:-translate-y-1 shadow-sm hover:shadow-xl transition-all flex flex-col justify-between">
         <div>
-          <div class="flex items-center justify-between mb-4">
-            <span class="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 group-hover:bg-blue-600 group-hover:text-white transition-colors flex items-center justify-center text-xl font-black">M</span>
-            <span class="text-[11px] font-black uppercase px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Live Archive</span>
+          <div class="flex items-center justify-between mb-3 sm:mb-4">
+            <span class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-blue-50 text-blue-600 group-hover:bg-blue-600 group-hover:text-white transition-colors flex items-center justify-center text-lg sm:text-xl font-black">M</span>
+            <span class="text-[10px] sm:text-[11px] font-black uppercase px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Live Archive</span>
           </div>
-          <h2 class="text-2xl sm:text-3xl font-black text-slate-900 mb-2 group-hover:text-blue-600 transition-colors">Midterms Mode</h2>
-          <p class="text-sm font-medium text-slate-500 mb-6">Foundations, engineering materials, microstructures, heat treatments, and casting basics.</p>
+          <h2 class="text-xl sm:text-3xl font-black text-slate-900 mb-1.5 sm:mb-2 group-hover:text-blue-600 transition-colors">Midterms Mode</h2>
+          <p class="text-xs sm:text-sm font-medium text-slate-500 mb-4 sm:mb-6 leading-relaxed">Foundations, engineering materials, microstructures, heat treatments, and casting basics.</p>
         </div>
-        <div class="flex items-center justify-between pt-4 border-t border-slate-100">
-          <span class="text-xs font-extrabold uppercase text-slate-400">Weeks 1 &ndash; 7</span>
-          <span class="text-sm font-black text-blue-600">Launch Midterms &#8594;</span>
+        <div class="flex items-center justify-between pt-3 sm:pt-4 border-t border-slate-100">
+          <span class="text-[11px] sm:text-xs font-extrabold uppercase text-slate-400">Weeks 1 &ndash; 7</span>
+          <span class="text-xs sm:text-sm font-black text-blue-600">Launch Midterms &#8594;</span>
         </div>
       </button>
 
-      <button id="go-fin" type="button" class="group text-left bg-white rounded-3xl p-6 sm:p-8 border-2 border-indigo-200 hover:border-indigo-600 hover:-translate-y-1 shadow-sm hover:shadow-xl transition-all flex flex-col justify-between">
+      <button id="go-fin" type="button" class="group text-left bg-white rounded-3xl p-5 sm:p-8 border-2 border-indigo-200 hover:border-indigo-600 active:scale-[0.99] sm:hover:-translate-y-1 shadow-sm hover:shadow-xl transition-all flex flex-col justify-between">
         <div>
-          <div class="flex items-center justify-between mb-4">
-            <span class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 group-hover:bg-indigo-600 group-hover:text-white transition-colors flex items-center justify-center text-xl font-black">F</span>
-            <span class="text-[11px] font-black uppercase px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">Live Finals</span>
+          <div class="flex items-center justify-between mb-3 sm:mb-4">
+            <span class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-indigo-50 text-indigo-600 group-hover:bg-indigo-600 group-hover:text-white transition-colors flex items-center justify-center text-lg sm:text-xl font-black">F</span>
+            <span class="text-[10px] sm:text-[11px] font-black uppercase px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">Live Finals</span>
           </div>
-          <h2 class="text-2xl sm:text-3xl font-black text-slate-900 mb-2 group-hover:text-indigo-600 transition-colors">Finals Mode</h2>
-          <p class="text-sm font-medium text-slate-500 mb-6">Injection molding, lathe &amp; milling, CNC systems, NC programming, machining centers &amp; CAM.</p>
+          <h2 class="text-xl sm:text-3xl font-black text-slate-900 mb-1.5 sm:mb-2 group-hover:text-indigo-600 transition-colors">Finals Mode</h2>
+          <p class="text-xs sm:text-sm font-medium text-slate-500 mb-4 sm:mb-6 leading-relaxed">Injection molding, lathe &amp; milling, CNC systems, NC programming, machining centers &amp; CAM.</p>
         </div>
-        <div class="flex items-center justify-between pt-4 border-t border-slate-100">
-          <span class="text-xs font-extrabold uppercase text-slate-400">Weeks 8 &ndash; 14</span>
-          <span class="text-sm font-black text-indigo-600">Launch Finals &#8594;</span>
+        <div class="flex items-center justify-between pt-3 sm:pt-4 border-t border-slate-100">
+          <span class="text-[11px] sm:text-xs font-extrabold uppercase text-slate-400">Weeks 8 &ndash; 14</span>
+          <span class="text-xs sm:text-sm font-black text-indigo-600">Launch Finals &#8594;</span>
         </div>
       </button>
     </div>
-    <p class="text-center text-xs font-semibold text-slate-400 mt-7">Bilingual Quizzes (EN / KR) &bull; 3D Flip Flashcards &bull; Instant MAIA Analysis</p>
+    <p class="text-center text-[11px] sm:text-xs font-semibold text-slate-400 mt-5 sm:mt-7">Bilingual Quizzes (EN / KR) &bull; 3D Flip Flashcards &bull; Instant MAIA Analysis</p>
   </section>
 
   <!-- 2. Loading UI -->
@@ -125,93 +126,96 @@
   </div>
 
   <!-- 4. Quiz UI -->
-  <div id="quiz" class="hidden bg-white rounded-3xl shadow-sm border border-slate-200 p-5 sm:p-9 fade">
-    <div class="flex flex-wrap justify-between items-center gap-2 mb-5">
-      <div class="flex items-center gap-2 min-w-0">
-        <span id="q-title" class="font-black text-blue-700 bg-blue-50 px-3 py-1.5 rounded-full text-xs sm:text-sm truncate max-w-[220px] sm:max-w-md"></span>
-        <button id="shuf-btn" type="button" title="Shuffle" class="text-xs font-extrabold text-slate-500 hover:text-indigo-600 bg-slate-100 hover:bg-indigo-50 px-2.5 py-1.5 rounded-full shrink-0">&#8646; Shuffle</button>
+  <div id="quiz" class="hidden bg-white rounded-2xl sm:rounded-3xl shadow-sm border border-slate-200 p-4 sm:p-9 fade">
+    <div class="flex flex-wrap justify-between items-center gap-2 mb-4 sm:mb-5">
+      <div class="flex items-center gap-1.5 sm:gap-2 min-w-0 max-w-full">
+        <span id="q-title" class="font-black text-blue-700 bg-blue-50 px-2.5 sm:px-3 py-1 rounded-full text-[11px] sm:text-sm truncate max-w-[185px] sm:max-w-md"></span>
+        <button id="shuf-btn" type="button" title="Shuffle" class="text-[11px] sm:text-xs font-extrabold text-slate-500 hover:text-indigo-600 bg-slate-100 hover:bg-indigo-50 px-2.5 py-1 rounded-full shrink-0">&#8646; Shuffle</button>
       </div>
-      <div class="flex items-center gap-2.5 shrink-0">
-        <span class="text-xs font-extrabold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full">Score: <b id="q-score">0</b></span>
-        <span class="text-xs sm:text-sm font-black text-slate-400">Q <span id="q-cur" class="text-blue-600 text-base">1</span> / <span id="q-tot">0</span></span>
+      <div class="flex items-center gap-2 shrink-0 ml-auto">
+        <span class="text-[11px] sm:text-xs font-extrabold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">Score: <b id="q-score">0</b></span>
+        <span class="text-xs sm:text-sm font-black text-slate-400">Q <span id="q-cur" class="text-blue-600 text-sm sm:text-base">1</span>/<span id="q-tot">0</span></span>
       </div>
     </div>
-    <div class="w-full bg-slate-100 rounded-full h-2.5 mb-6 overflow-hidden">
+    <div class="w-full bg-slate-100 rounded-full h-2 sm:h-2.5 mb-4 sm:mb-6 overflow-hidden">
       <div id="q-bar" class="bg-gradient-to-r from-blue-500 to-indigo-500 h-full rounded-full transition-all duration-300" style="width:25%"></div>
     </div>
-    <div class="mb-6 bg-slate-50 p-5 sm:p-6 rounded-2xl border border-slate-100">
-      <h2 id="q-en" class="text-lg sm:text-2xl font-black text-slate-900 mb-2 leading-snug"></h2>
-      <h3 id="q-ko" class="text-sm sm:text-base text-slate-500 font-semibold leading-relaxed"></h3>
+    <div class="mb-4 sm:mb-6 bg-slate-50 p-4 sm:p-6 rounded-2xl border border-slate-100">
+      <h2 id="q-en" class="text-base sm:text-2xl font-black text-slate-900 mb-1.5 sm:mb-2 leading-snug break-words"></h2>
+      <h3 id="q-ko" class="text-xs sm:text-base text-slate-500 font-semibold leading-relaxed break-words"></h3>
     </div>
-    <div id="opts" class="space-y-3 mb-6"></div>
-    <div id="fb" class="hidden rounded-2xl p-5 mb-6 border-2">
+    <div id="opts" class="space-y-2.5 sm:space-y-3 mb-5 sm:mb-6"></div>
+    <div id="fb" class="hidden rounded-2xl p-4 sm:p-5 mb-5 sm:mb-6 border-2">
       <div class="flex items-start gap-3">
-        <span id="fb-ico" class="w-8 h-8 rounded-full bg-white shadow-sm flex items-center justify-center font-black text-lg shrink-0"></span>
+        <span id="fb-ico" class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white shadow-sm flex items-center justify-center font-black text-base sm:text-lg shrink-0"></span>
         <div class="min-w-0">
-          <h4 id="fb-h" class="font-black mb-1.5 text-sm sm:text-base uppercase tracking-wider"></h4>
-          <p id="fb-en" class="text-sm sm:text-base font-bold text-slate-800 mb-1 leading-relaxed"></p>
-          <p id="fb-ko" class="text-xs sm:text-sm font-semibold text-slate-500 leading-relaxed"></p>
+          <h4 id="fb-h" class="font-black mb-1 text-xs sm:text-base uppercase tracking-wider"></h4>
+          <p id="fb-en" class="text-xs sm:text-base font-bold text-slate-800 mb-1 leading-relaxed break-words"></p>
+          <p id="fb-ko" class="text-xs sm:text-sm font-semibold text-slate-500 leading-relaxed break-words"></p>
         </div>
       </div>
     </div>
     <div class="flex justify-end pt-3 border-t border-slate-100">
-      <button id="next-btn" type="button" class="hidden w-full sm:w-auto bg-slate-800 hover:bg-slate-900 text-white font-black py-3.5 px-8 rounded-2xl shadow-md uppercase text-sm">Next Question</button>
+      <button id="next-btn" type="button" class="hidden w-full sm:w-auto bg-slate-800 hover:bg-slate-900 active:scale-[0.98] text-white font-black py-3.5 px-8 rounded-2xl shadow-md uppercase text-sm min-h-[48px]">Next Question</button>
     </div>
   </div>
 
   <!-- 5. 3D Flashcards UI -->
   <div id="fc" class="hidden w-full max-w-4xl mx-auto flex flex-col items-center fade">
-    <div class="w-full flex justify-between items-center mb-4 px-1">
-      <span class="text-xs sm:text-sm font-black text-slate-400 uppercase">Card <span id="fc-cur" class="text-indigo-600 text-lg">1</span> / <span id="fc-tot">0</span></span>
-      <span class="text-xs font-black text-indigo-600 bg-indigo-50 px-3 py-1.5 rounded-full">Tap card / Space to flip</span>
+    <div class="w-full flex justify-between items-center mb-3 sm:mb-4 px-1">
+      <span class="text-xs sm:text-sm font-black text-slate-400 uppercase">Card <span id="fc-cur" class="text-indigo-600 text-base sm:text-lg">1</span> / <span id="fc-tot">0</span></span>
+      <span class="text-[11px] sm:text-xs font-black text-indigo-600 bg-indigo-50 px-3 py-1 rounded-full">
+        <span class="sm:hidden">Tap to flip &bull; Swipe</span>
+        <span class="hidden sm:inline">Tap card / Space to flip</span>
+      </span>
     </div>
-    <div id="flip-box" role="button" tabindex="0" class="w-full h-[410px] sm:h-[470px] persp cursor-pointer select-none">
+    <div id="flip-box" role="button" tabindex="0" class="w-full h-[min(58vh,420px)] min-h-[330px] sm:h-[470px] persp cursor-pointer select-none">
       <div id="fc-in" class="relative w-full h-full flip3d rounded-3xl shadow-xl">
-        <div class="fc-face bf-hide p-6 sm:p-10 text-center bg-white rounded-3xl border-2 border-slate-100">
+        <div class="fc-face bf-hide p-5 sm:p-10 text-center bg-white rounded-3xl border-2 border-slate-100">
           <div class="w-full h-full overflow-y-auto no-sb flex flex-col justify-center items-center">
-            <span class="w-12 h-12 bg-indigo-50 text-indigo-600 rounded-2xl flex items-center justify-center font-black text-2xl mb-4 shrink-0">?</span>
-            <h2 id="fc-qe" class="text-lg sm:text-3xl font-black text-slate-800 mb-3 leading-snug"></h2>
-            <h3 id="fc-qk" class="text-sm sm:text-base text-slate-400 font-bold leading-relaxed"></h3>
+            <span class="w-10 h-10 sm:w-12 sm:h-12 bg-indigo-50 text-indigo-600 rounded-2xl flex items-center justify-center font-black text-xl sm:text-2xl mb-3 sm:mb-4 shrink-0">?</span>
+            <h2 id="fc-qe" class="text-base sm:text-3xl font-black text-slate-800 mb-2 sm:mb-3 leading-snug break-words"></h2>
+            <h3 id="fc-qk" class="text-xs sm:text-base text-slate-400 font-bold leading-relaxed break-words"></h3>
           </div>
         </div>
-        <div class="fc-face bf-hide rot180 p-6 sm:p-10 bg-gradient-to-br from-indigo-50 to-blue-50 rounded-3xl border-4 border-indigo-100">
+        <div class="fc-face bf-hide rot180 p-4 sm:p-10 bg-gradient-to-br from-indigo-50 to-blue-50 rounded-3xl border-4 border-indigo-100">
           <div class="w-full h-full overflow-y-auto no-sb flex flex-col justify-center">
-            <div class="text-center mb-5">
-              <p class="text-xs font-black text-indigo-400 uppercase tracking-widest mb-1.5">Correct Answer</p>
-              <div class="bg-white inline-block px-5 py-3 rounded-2xl shadow-sm border border-indigo-100 max-w-full">
-                <h2 id="fc-ae" class="text-lg sm:text-2xl font-black text-indigo-900 leading-tight"></h2>
-                <h3 id="fc-ak" class="text-xs sm:text-sm font-bold text-indigo-400 mt-0.5"></h3>
+            <div class="text-center mb-4 sm:mb-5">
+              <p class="text-[11px] sm:text-xs font-black text-indigo-400 uppercase tracking-widest mb-1.5">Correct Answer</p>
+              <div class="bg-white inline-block px-4 py-2.5 sm:px-5 sm:py-3 rounded-2xl shadow-sm border border-indigo-100 max-w-full">
+                <h2 id="fc-ae" class="text-base sm:text-2xl font-black text-indigo-900 leading-tight break-words"></h2>
+                <h3 id="fc-ak" class="text-xs sm:text-sm font-bold text-indigo-400 mt-0.5 break-words"></h3>
               </div>
             </div>
-            <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 text-left">
-              <p class="text-xs font-black text-amber-500 uppercase tracking-widest mb-2">&#9889; MAIA's Analysis</p>
-              <p id="fc-ee" class="text-sm sm:text-base font-bold text-slate-800 mb-1.5 leading-relaxed"></p>
-              <p id="fc-ek" class="text-xs sm:text-sm font-semibold text-slate-500 leading-relaxed"></p>
+            <div class="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-100 text-left">
+              <p class="text-[11px] sm:text-xs font-black text-amber-500 uppercase tracking-widest mb-1.5 sm:mb-2">&#9889; MAIA's Analysis</p>
+              <p id="fc-ee" class="text-xs sm:text-base font-bold text-slate-800 mb-1.5 leading-relaxed break-words"></p>
+              <p id="fc-ek" class="text-xs sm:text-sm font-semibold text-slate-500 leading-relaxed break-words"></p>
             </div>
           </div>
         </div>
       </div>
     </div>
-    <div class="flex justify-center gap-3 mt-6 w-full max-w-md">
-      <button id="fc-prev" type="button" class="w-1/2 bg-white border-2 border-slate-200 hover:border-slate-300 text-slate-600 font-black py-3.5 rounded-2xl disabled:opacity-35 uppercase text-xs sm:text-sm">Previous</button>
-      <button id="fc-next" type="button" class="w-1/2 bg-indigo-600 hover:bg-indigo-700 text-white font-black py-3.5 rounded-2xl shadow-md uppercase text-xs sm:text-sm">Next Card</button>
+    <div class="flex justify-center gap-3 mt-4 sm:mt-6 w-full max-w-md">
+      <button id="fc-prev" type="button" class="w-1/2 bg-white border-2 border-slate-200 hover:border-slate-300 active:scale-[0.98] text-slate-600 font-black py-3.5 rounded-2xl disabled:opacity-35 uppercase text-xs sm:text-sm min-h-[48px]">Previous</button>
+      <button id="fc-next" type="button" class="w-1/2 bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] text-white font-black py-3.5 rounded-2xl shadow-md uppercase text-xs sm:text-sm min-h-[48px]">Next Card</button>
     </div>
   </div>
 
   <!-- 6. Results UI -->
-  <div id="res" class="hidden bg-white rounded-3xl shadow-sm border border-slate-200 p-7 sm:p-12 text-center fade max-w-3xl mx-auto">
-    <div class="w-20 h-20 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-5 text-4xl font-black">&#10003;</div>
-    <h2 id="res-h" class="text-2xl sm:text-4xl font-black text-slate-900 mb-2">Module Complete!</h2>
-    <p class="text-sm sm:text-base text-slate-500 font-semibold mb-6">Finished <span id="res-title" class="font-black text-blue-600"></span>.</p>
+  <div id="res" class="hidden bg-white rounded-3xl shadow-sm border border-slate-200 p-6 sm:p-12 text-center fade max-w-3xl mx-auto">
+    <div class="w-16 h-16 sm:w-20 sm:h-20 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-4 text-3xl sm:text-4xl font-black">&#10003;</div>
+    <h2 id="res-h" class="text-2xl sm:text-4xl font-black text-slate-900 mb-2">Module Mastered!</h2>
+    <p class="text-xs sm:text-base text-slate-500 font-semibold mb-6 break-words">You completed <span id="res-title" class="font-black text-blue-600"></span>.</p>
     <div class="bg-slate-50 rounded-3xl p-6 mb-7 inline-block min-w-[220px] border-2 border-slate-100">
       <p id="res-lbl" class="text-xs font-black text-slate-400 uppercase tracking-widest mb-1">Final Score</p>
       <p class="text-4xl sm:text-5xl font-black text-blue-600"><span id="res-sc">0</span><span class="text-2xl text-slate-300 mx-1">/</span><span id="res-tot" class="text-2xl text-slate-400">0</span></p>
       <p id="res-pct" class="text-xs font-extrabold text-emerald-600 mt-1.5"></p>
     </div>
-    <div class="flex flex-col sm:flex-row justify-center gap-3">
-      <button id="again-btn" type="button" class="bg-white border-2 border-slate-200 hover:border-slate-300 text-slate-700 font-black py-3.5 px-7 rounded-2xl uppercase text-xs sm:text-sm">Try Again</button>
-      <button id="sw-btn" type="button" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-black py-3.5 px-7 rounded-2xl uppercase text-xs sm:text-sm">Flashcards</button>
-      <button id="nmod-btn" type="button" class="bg-blue-600 hover:bg-blue-700 text-white font-black py-3.5 px-7 rounded-2xl shadow-md uppercase text-xs sm:text-sm">Next Module</button>
+    <div class="flex flex-col sm:flex-row justify-center gap-2.5 sm:gap-3">
+      <button id="again-btn" type="button" class="w-full sm:w-auto bg-white border-2 border-slate-200 hover:border-slate-300 active:scale-[0.98] text-slate-700 font-black py-3.5 px-7 rounded-2xl uppercase text-xs sm:text-sm min-h-[48px]">Try Again</button>
+      <button id="sw-btn" type="button" class="w-full sm:w-auto bg-indigo-50 hover:bg-indigo-100 active:scale-[0.98] text-indigo-700 font-black py-3.5 px-7 rounded-2xl uppercase text-xs sm:text-sm min-h-[48px]">Flashcards</button>
+      <button id="nmod-btn" type="button" class="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white font-black py-3.5 px-7 rounded-2xl shadow-md uppercase text-xs sm:text-sm min-h-[48px]">Next Module</button>
     </div>
   </div>
 </main>
@@ -230,11 +234,11 @@ const app=document.getElementById('maia-app');
 if(!app)return;
 const $=id=>app.querySelector('#'+id);
 const views=['land','load','err','quiz','fc','res'];
-let term='midterms',data={},wk=null,ls=null,qs=[],qi=0,sc=0,ans=false,fcMode=false,flipped=false;
+let term='midterms',data={},wk=null,ls=null,qs=[],qi=0,sc=0,ans=false,fcMode=false,flipped=false,tx=0,ty=0,swiped=false;
 
 // Show only target view(s)
 const showView=(v,hdr)=>{views.forEach(x=>$(x).classList.toggle('hidden',x!==v));$('hdr').classList.toggle('hidden',!hdr);};
-
+const centerTab=(nav,btn)=>{if(nav&&btn)nav.scrollTo({left:Math.max(0,btn.offsetLeft-nav.clientWidth/2+btn.clientWidth/2),behavior:'smooth'});};
 // Parse "Week 9: Injection Molding" -> {s:"W9", t:"Injection Molding"}
 function parseWk(raw,i){
   const s=String(raw||'').trim();
@@ -293,16 +297,18 @@ function renderNav(){
   const isF=term==='finals',aCls=isF?'act-f':'act-m';
   const wNav=$('wk-nav'),lNav=$('ls-nav');
   wNav.innerHTML='';lNav.innerHTML='';
+  let actW=null,actL=null;
   Object.keys(data).forEach((k,i)=>{
     const p=parseWk(k,i),act=k===wk,b=document.createElement('button');
     b.type='button';b.textContent=p.s;b.title=`${p.s}: ${p.t}`;
-    b.className=`wk-pill whitespace-nowrap px-4 py-1.5 text-xs sm:text-sm font-black rounded-xl border-2 shrink-0 ${act?aCls:'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'}`;
+    b.className=`wk-pill snap-center whitespace-nowrap px-3.5 sm:px-4 py-1.5 text-xs sm:text-sm font-black rounded-xl border-2 shrink-0 min-h-[36px] ${act?aCls:'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'}`;
     b.onclick=()=>{if(wk===k)return;wk=k;ls=Object.keys(data[wk])[0]||null;renderNav();startSession(true);};
     wNav.appendChild(b);
     if(act){
+      actW=b;
       $('wk-bar').classList.remove('hidden');
       $('wk-tag').textContent=p.s;
-      $('wk-tag').className=`text-[11px] font-black uppercase px-2 py-0.5 rounded-md text-white shrink-0 ${isF?'bg-indigo-600':'bg-blue-600'}`;
+      $('wk-tag').className=`text-[10px] sm:text-[11px] font-black uppercase px-2 py-0.5 rounded-md text-white shrink-0 mt-0.5 sm:mt-0 ${isF?'bg-indigo-600':'bg-blue-600'}`;
       $('wk-desc').textContent=p.t;
       const cnt=Object.values(data[k]||{}).reduce((s,a)=>s+(Array.isArray(a)?a.length:0),0);
       $('wk-cnt').textContent=`${cnt} ${cnt===1?'item':'items'}`;
@@ -311,14 +317,16 @@ function renderNav(){
   Object.keys(data[wk]||{}).forEach(k=>{
     const cnt=(data[wk][k]||[]).length,act=k===ls,b=document.createElement('button');
     b.type='button';
-    b.className=`ls-tab whitespace-nowrap pb-2.5 pt-1 text-xs sm:text-sm font-bold flex items-center gap-1.5 border-b-[3px] border-transparent ${act?aCls:'text-slate-400 hover:text-slate-700'}`;
+    b.className=`ls-tab snap-start whitespace-nowrap pb-2.5 pt-1 text-xs sm:text-sm font-bold flex items-center gap-1.5 border-b-[3px] border-transparent ${act?aCls:'text-slate-400 hover:text-slate-700'}`;
     const sp1=document.createElement('span');sp1.textContent=k;
     const sp2=document.createElement('span');sp2.textContent=cnt;
     sp2.className=`text-[10px] font-black px-1.5 py-0.5 rounded-md ${act?(isF?'bg-indigo-100 text-indigo-700':'bg-blue-100 text-blue-700'):'bg-slate-100 text-slate-400'}`;
     b.append(sp1,sp2);
     b.onclick=()=>{if(ls===k)return;ls=k;renderNav();startSession(true);};
     lNav.appendChild(b);
+    if(act)actL=b;
   });
+  requestAnimationFrame(()=>{centerTab(wNav,actW);centerTab(lNav,actL);});
 }
 
 function startSession(ordered){
@@ -342,9 +350,9 @@ function renderQ(){
   (q.o||[]).forEach((o,i)=>{
     const p=parseLang(o),b=document.createElement('button');
     b.type='button';
-    b.className='opt-btn w-full text-left p-4 rounded-2xl border-2 border-slate-100 bg-white shadow-sm flex items-center gap-3.5 active:scale-[0.99]';
+    b.className='opt-btn w-full text-left p-3.5 sm:p-4 rounded-2xl border-2 border-slate-100 bg-white shadow-sm flex items-center gap-3 sm:gap-3.5 active:scale-[0.99] min-h-[54px]';
     const letSp=document.createElement('span');
-    letSp.className='ol flex-shrink-0 w-9 h-9 rounded-xl bg-slate-50 text-slate-400 font-black flex items-center justify-center border-2 border-slate-100 text-sm';
+    letSp.className='ol flex-shrink-0 w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-slate-50 text-slate-400 font-black flex items-center justify-center border-2 border-slate-100 text-xs sm:text-sm';
     letSp.textContent=String.fromCharCode(65+i);
     const wrap=document.createElement('div');wrap.className='flex-grow min-w-0';
     const eSp=document.createElement('span');eSp.className='block font-extrabold text-slate-800 text-sm sm:text-base leading-snug break-words';eSp.textContent=p.e;
@@ -412,7 +420,7 @@ function showRes(){
 
 function syncModeBtn(){
   $('mode-txt').textContent=fcMode?'Quiz Mode':'Flashcards';
-  $('mode-btn').className=`text-xs sm:text-sm font-black active:scale-95 text-white py-2.5 px-4 rounded-xl shadow-md flex items-center gap-1.5 shrink-0 uppercase tracking-wider ${fcMode?'bg-emerald-500 hover:bg-emerald-600':'bg-indigo-600 hover:bg-indigo-700'}`;
+  $('mode-btn').className=`text-[11px] sm:text-sm font-black active:scale-95 text-white py-2 px-3 sm:py-2.5 sm:px-4 rounded-xl shadow-md flex items-center gap-1.5 shrink-0 uppercase tracking-wider min-h-[38px] ${fcMode?'bg-emerald-500 hover:bg-emerald-600':'bg-indigo-600 hover:bg-indigo-700'}`;
 }
 
 function init(){
@@ -423,8 +431,15 @@ function init(){
   $('retry-btn').onclick=loadData;
   $('mode-btn').onclick=()=>{fcMode=!fcMode;syncModeBtn();startSession(true);};
   $('shuf-btn').onclick=()=>startSession(false);
-  $('next-btn').onclick=()=>{if(qi<qs.length-1){qi++;renderQ();}else showRes();};
-  $('flip-box').onclick=flipFC;
+  $('next-btn').onclick=()=>{if(qi<qs.length-1){qi++;renderQ();if(window.scrollY>100)window.scrollTo({top:0,behavior:'smooth'});}else showRes();};
+  const fb=$('flip-box');
+  fb.onclick=()=>{if(swiped){swiped=false;return;}flipFC();};
+  fb.addEventListener('touchstart',e=>{if(e.touches.length===1){tx=e.touches[0].clientX;ty=e.touches[0].clientY;swiped=false;}},{passive:true});
+  fb.addEventListener('touchend',e=>{
+    if(!e.changedTouches.length)return;
+    const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;
+    if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.4){swiped=true;stepFC(dx<0?1:-1);}
+  },{passive:true});
   $('fc-prev').onclick=()=>stepFC(-1);
   $('fc-next').onclick=()=>stepFC(1);
   $('again-btn').onclick=()=>startSession(true);
