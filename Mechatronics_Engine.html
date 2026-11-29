@@ -4,203 +4,416 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>MAIA Dynamic Quiz Engine</title>
+    <title>MAIA Mechatronics Quiz Engine</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+KR:wght@400;500;600;700;900&display=swap');
-       
-        body {
+
+        /* ==========================================
+           BASE & EMBED-SAFE SCOPING
+           ========================================== */
+        #maia-app-wrapper {
             font-family: 'Inter', 'Noto Sans KR', sans-serif;
             background-color: #f8fafc;
             color: #0f172a;
             -webkit-tap-highlight-color: transparent;
         }
-       
-        /* Custom Scrollbar for Navigations */
-        .hide-scrollbar::-webkit-scrollbar { display: none; }
-        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-        /* Navigation Buttons */
-        .nav-btn.active { background-color: #2563eb; color: white; border-color: #2563eb; box-shadow: 0 4px 6px -1px rgba(37, 99, 235, 0.2); }
-        .lesson-btn.active { border-bottom: 3px solid #2563eb; color: #2563eb; font-weight: 800; }
-       
-        /* Option Buttons (Mobile Optimized) */
-        .option-btn { transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); }
-        .option-btn:not(:disabled):hover { border-color: #93c5fd; background-color: #eff6ff; transform: translateY(-2px); box-shadow: 0 4px 10px -2px rgba(0, 0, 0, 0.05); }
-        .option-btn.correct-reveal { border-color: #22c55e; background-color: #f0fdf4; box-shadow: 0 0 0 2px #22c55e; }
-        .option-btn.selected-wrong { border-color: #ef4444; background-color: #fef2f2; box-shadow: 0 0 0 2px #ef4444;}
-       
-        /* Animations */
-        .fade-in { animation: fadeIn 0.4s ease-out forwards; }
-        @keyframes fadeIn {
+        /* Hide scrollbars cleanly for horizontal pill strips */
+        .maia-hide-scrollbar::-webkit-scrollbar { display: none; }
+        .maia-hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* Compact Week Pills (W1, W2, W3...) */
+        .week-pill {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .week-pill.active-midterms {
+            background-color: #2563eb;
+            color: #ffffff;
+            border-color: #2563eb;
+            box-shadow: 0 4px 12px -2px rgba(37, 99, 235, 0.35);
+            transform: translateY(-1px);
+        }
+        .week-pill.active-finals {
+            background-color: #4f46e5;
+            color: #ffffff;
+            border-color: #4f46e5;
+            box-shadow: 0 4px 12px -2px rgba(79, 70, 229, 0.35);
+            transform: translateY(-1px);
+        }
+
+        /* Lesson Sub-Tabs */
+        .lesson-tab {
+            transition: all 0.2s ease;
+        }
+        .lesson-tab.active-midterms {
+            color: #2563eb;
+            border-bottom: 3px solid #2563eb;
+            font-weight: 800;
+        }
+        .lesson-tab.active-finals {
+            color: #4f46e5;
+            border-bottom: 3px solid #4f46e5;
+            font-weight: 800;
+        }
+
+        /* Mode Cards on Landing Screen */
+        .mode-card {
+            transition: all 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .mode-card:hover {
+            transform: translateY(-4px);
+        }
+
+        /* Quiz Option Buttons */
+        .option-btn {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .option-btn:not(:disabled):hover {
+            border-color: #93c5fd;
+            background-color: #eff6ff;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 14px -3px rgba(37, 99, 235, 0.08);
+        }
+        .option-btn.correct-reveal {
+            border-color: #22c55e;
+            background-color: #f0fdf4;
+            box-shadow: 0 0 0 2px #22c55e;
+        }
+        .option-btn.selected-wrong {
+            border-color: #ef4444;
+            background-color: #fef2f2;
+            box-shadow: 0 0 0 2px #ef4444;
+        }
+
+        /* Smooth Entrance Animation */
+        .fade-in {
+            animation: maiaFadeIn 0.35s ease-out forwards;
+        }
+        @keyframes maiaFadeIn {
             from { opacity: 0; transform: translateY(10px); }
             to { opacity: 1; transform: translateY(0); }
         }
 
-        .loader {
+        /* Spinner */
+        .maia-loader {
             border: 4px solid #e2e8f0;
             border-top: 4px solid #4f46e5;
             border-radius: 50%;
             width: 48px;
             height: 48px;
-            animation: spin 1s linear infinite;
+            animation: maiaSpin 0.9s linear infinite;
         }
-        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        @keyframes maiaSpin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
 
         /* 3D Flashcard Styles */
-        .perspective-1000 { perspective: 1200px; }
-        .transform-style-3d { transform-style: preserve-3d; transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1); }
-        .backface-hidden { backface-visibility: hidden; }
+        .perspective-1200 { perspective: 1200px; }
+        .transform-style-3d {
+            transform-style: preserve-3d;
+            transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1);
+        }
+        .backface-hidden {
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+        }
         .rotate-y-180 { transform: rotateY(180deg); }
         .flashcard-face {
             position: absolute;
+            inset: 0;
             width: 100%;
             height: 100%;
-            top: 0;
-            left: 0;
             display: flex;
             flex-direction: column;
         }
-
-        /* Subject Dropdown Styling */
-        select#subject-selector {
-            -webkit-appearance: none;
-            -moz-appearance: none;
-            background-image: url("data:image/svg+xml;utf8,<svg fill='%232563eb' height='24' viewBox='0 0 24 24' width='24' xmlns='http://www.w3.org/2000/svg'><path d='M7 10l5 5 5-5z'/><path d='M0 0h24v24H0z' fill='none'/></svg>");
-            background-repeat: no-repeat;
-            background-position-x: 100%;
-            background-position-y: 50%;
-            padding-right: 2rem;
-        }
     </style>
 </head>
-<body>
+<body class="bg-slate-50 m-0 p-0">
 <div id="maia-app-wrapper" class="min-h-screen flex flex-col">
-    
-    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm hidden" id="main-header">
-        <div class="max-w-5xl mx-auto px-4 py-4 sm:py-5">
-           
-            <div class="flex justify-between items-start sm:items-center mb-5 gap-4">
-                <!-- Subject Selector -->
-                <div class="flex items-center gap-2 sm:gap-3 w-3/5">
-                    <div class="bg-blue-100 text-blue-600 p-2 sm:p-2.5 rounded-xl shrink-0 shadow-sm">
-                        <svg class="w-6 h-6 sm:w-7 sm:h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477-4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+
+    <!-- ======================================================
+         STICKY STUDY HEADER (Hidden while on Landing Page)
+         ====================================================== -->
+    <header id="main-header" class="hidden bg-white/95 backdrop-blur-md border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-5xl mx-auto px-4 pt-3.5 pb-0">
+
+            <!-- Row 1: Back to Landing + Active Subject/Term + Quiz/Flashcards Toggle -->
+            <div class="flex items-center justify-between gap-2 sm:gap-4 mb-3.5">
+                <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+                    <!-- Home / Switch Term Button -->
+                    <button id="back-home-btn" type="button" title="Return to Mode Selection"
+                        class="flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 font-extrabold text-xs sm:text-sm px-3 py-2 rounded-xl transition-all shrink-0">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"></path>
+                        </svg>
+                        <span class="hidden sm:inline">Modes</span>
+                    </button>
+
+                    <!-- Active Subject & Term Indicator -->
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2">
+                            <span id="header-term-badge" class="text-[10px] sm:text-xs font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-700 shrink-0">Midterms</span>
+                            <h1 id="header-subject-title" class="text-sm sm:text-xl font-black text-slate-800 truncate">Mechatronics</h1>
+                        </div>
                     </div>
-                    <select id="subject-selector" class="text-lg sm:text-2xl font-black text-slate-800 bg-transparent border-none outline-none cursor-pointer hover:text-blue-600 transition-colors focus:ring-0 w-full truncate leading-tight"></select>
                 </div>
-                
-                <!-- Massive Flashcard Toggle Button -->
-                <button id="toggle-mode-btn" class="w-2/5 sm:w-auto text-xs sm:text-base font-black bg-indigo-600 hover:bg-indigo-700 text-white py-3 px-3 sm:py-3.5 sm:px-6 rounded-2xl transition-all duration-300 shadow-[0_8px_20px_rgb(79,70,229,0.3)] flex justify-center items-center gap-1.5 sm:gap-2 transform hover:-translate-y-1 ring-4 ring-indigo-50 shrink-0">
-                    <svg id="mode-icon" class="w-5 h-5 sm:w-6 sm:h-6 animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
-                    <span id="mode-text" class="tracking-widest uppercase">Flashcards</span>
+
+                <!-- Study Mode Toggle (Quiz <-> 3D Flashcards) -->
+                <button id="toggle-mode-btn" type="button"
+                    class="text-xs sm:text-sm font-black bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white py-2.5 px-3.5 sm:py-3 sm:px-5 rounded-xl sm:rounded-2xl transition-all duration-300 shadow-[0_6px_16px_rgb(79,70,229,0.28)] flex items-center gap-1.5 sm:gap-2 shrink-0 ring-2 ring-indigo-100">
+                    <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                    </svg>
+                    <span id="mode-text" class="tracking-wider uppercase">Flashcards</span>
                 </button>
             </div>
 
-            <!-- Mobile Optimized Navigations -->
-            <div class="flex overflow-x-auto hide-scrollbar gap-2 sm:gap-3 pb-2 -mx-4 px-4 sm:mx-0 sm:px-0" id="week-nav"></div>
-            <div class="flex overflow-x-auto hide-scrollbar gap-5 border-b border-slate-100 mt-3 sm:mt-4 pb-2 sm:pb-3 -mx-4 px-4 sm:mx-0 sm:px-0" id="lesson-nav"></div>
+            <!-- Row 2: Compact Week Selector Pills (W1, W2, W3...) -->
+            <div class="flex items-center gap-2 overflow-x-auto maia-hide-scrollbar pb-2.5 -mx-4 px-4 sm:mx-0 sm:px-0" id="week-nav" aria-label="Select Week"></div>
+
+            <!-- Row 3: Active Week Description Strip (Shown outside the compact buttons) -->
+            <div id="active-week-banner" class="hidden flex items-center justify-between gap-3 bg-slate-50 border border-slate-200/80 rounded-xl px-3.5 py-2 mb-2">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <span id="active-week-tag" class="text-[11px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md bg-blue-600 text-white shrink-0">W1</span>
+                    <p id="active-week-desc" class="text-xs sm:text-sm font-bold text-slate-700 truncate"></p>
+                </div>
+                <span id="active-week-count" class="text-[11px] font-bold text-slate-400 shrink-0"></span>
+            </div>
+
+            <!-- Row 4: Lesson / Category Tabs -->
+            <div class="flex overflow-x-auto maia-hide-scrollbar gap-4 sm:gap-6 -mx-4 px-4 sm:mx-0 sm:px-0" id="lesson-nav" aria-label="Select Lesson"></div>
         </div>
     </header>
 
+    <!-- ======================================================
+         MAIN CONTENT AREA
+         ====================================================== -->
     <main class="flex-grow max-w-5xl mx-auto w-full px-3 sm:px-4 py-6 sm:py-10 relative">
-       
-        <!-- Loading UI -->
-        <div id="loading-container" class="flex flex-col items-center justify-center h-64 fade-in">
-            <div class="loader mb-6"></div>
-            <p class="text-indigo-600 font-black text-xl mb-2">MAIA is fetching your materials...</p>
-            <p class="text-slate-400 font-medium text-sm">"I'm here to make your study lighter!"</p>
+
+        <!-- 1. LANDING PAGE (Midterms vs. Finals Selection) -->
+        <section id="landing-container" class="fade-in max-w-4xl mx-auto py-2 sm:py-6">
+
+            <!-- Hero Brand Block -->
+            <div class="text-center mb-8 sm:mb-10">
+                <div class="inline-flex items-center gap-2 bg-white border border-slate-200 shadow-sm px-4 py-1.5 rounded-full mb-4">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                    <span class="text-xs font-extrabold uppercase tracking-widest text-slate-600">MAIA Study Hub • Mechatronics</span>
+                </div>
+                <h1 class="text-3xl sm:text-5xl font-black text-slate-900 tracking-tight mb-3">
+                    Mechatronics Quiz &amp; Flashcard Engine
+                </h1>
+                <p class="text-sm sm:text-base font-medium text-slate-500 max-w-xl mx-auto">
+                    "I'm here to make your study lighter!" Choose your exam track below to jump straight into interactive drills and 3D flashcards.
+                </p>
+            </div>
+
+            <!-- Midterms vs. Finals Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
+
+                <!-- Midterms Mode Card -->
+                <button id="select-midterms-btn" type="button"
+                    class="mode-card group text-left bg-white rounded-3xl p-6 sm:p-8 border-2 border-slate-200 hover:border-blue-500 shadow-sm hover:shadow-xl hover:shadow-blue-500/10 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-5">
+                            <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center group-hover:bg-blue-600 group-hover:text-white transition-colors">
+                                <svg class="w-6 h-6 sm:w-7 sm:h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+                                </svg>
+                            </div>
+                            <span id="midterms-status-badge" class="text-[11px] font-black uppercase tracking-wider px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Live Archive</span>
+                        </div>
+                        <h2 class="text-2xl sm:text-3xl font-black text-slate-900 mb-2 group-hover:text-blue-600 transition-colors">Midterms Mode</h2>
+                        <p id="midterms-desc" class="text-sm font-medium text-slate-500 leading-relaxed mb-6">
+                            Core foundations, engineering materials, microstructures, heat treatments, and casting fundamentals.
+                        </p>
+                    </div>
+                    <div class="flex items-center justify-between pt-4 border-t border-slate-100">
+                        <span id="midterms-scope" class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Weeks 1 – 7</span>
+                        <span class="inline-flex items-center gap-1.5 text-sm font-black text-blue-600 group-hover:translate-x-1 transition-transform">
+                            Launch Midterms
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"></path></svg>
+                        </span>
+                    </div>
+                </button>
+
+                <!-- Finals Mode Card -->
+                <button id="select-finals-btn" type="button"
+                    class="mode-card group text-left bg-white rounded-3xl p-6 sm:p-8 border-2 border-indigo-200 hover:border-indigo-600 shadow-sm hover:shadow-xl hover:shadow-indigo-500/15 flex flex-col justify-between relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-indigo-500/10 to-purple-500/5 rounded-bl-full pointer-events-none"></div>
+                    <div>
+                        <div class="flex items-center justify-between mb-5">
+                            <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center group-hover:bg-indigo-600 group-hover:text-white transition-colors">
+                                <svg class="w-6 h-6 sm:w-7 sm:h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                                </svg>
+                            </div>
+                            <span id="finals-status-badge" class="text-[11px] font-black uppercase tracking-wider px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">Exam Prep</span>
+                        </div>
+                        <h2 class="text-2xl sm:text-3xl font-black text-slate-900 mb-2 group-hover:text-indigo-600 transition-colors">Finals Mode</h2>
+                        <p id="finals-desc" class="text-sm font-medium text-slate-500 leading-relaxed mb-6">
+                            Injection molding, lathe &amp; milling machining, CNC systems, NC programming, machining centers, and CAM.
+                        </p>
+                    </div>
+                    <div class="flex items-center justify-between pt-4 border-t border-slate-100">
+                        <span id="finals-scope" class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Weeks 8 – 14</span>
+                        <span class="inline-flex items-center gap-1.5 text-sm font-black text-indigo-600 group-hover:translate-x-1 transition-transform">
+                            Launch Finals
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"></path></svg>
+                        </span>
+                    </div>
+                </button>
+            </div>
+
+            <!-- Subtle Footer Note -->
+            <p class="text-center text-xs font-semibold text-slate-400 mt-8">
+                Supports Bilingual Quizzes (EN / KR), 3D Flip Flashcards &amp; Instant MAIA Explanations
+            </p>
+        </section>
+
+        <!-- 2. LOADING UI -->
+        <div id="loading-container" class="hidden flex flex-col items-center justify-center py-20 fade-in">
+            <div class="maia-loader mb-6"></div>
+            <p id="loading-title" class="text-indigo-600 font-black text-xl mb-2 text-center">MAIA is fetching your materials...</p>
+            <p class="text-slate-400 font-medium text-sm text-center">"I'm here to make your study lighter!"</p>
         </div>
 
-        <!-- Error UI -->
-        <div id="error-container" class="hidden bg-red-50 border-2 border-red-200 rounded-3xl p-8 text-center max-w-lg mx-auto mt-10 fade-in shadow-sm">
-            <div class="w-16 h-16 bg-red-100 text-red-500 rounded-full flex items-center justify-center mx-auto mb-4">
-                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+        <!-- 3. ERROR / REPO-NOT-READY UI -->
+        <div id="error-container" class="hidden bg-white border-2 border-red-200 rounded-3xl p-7 sm:p-10 text-center max-w-lg mx-auto mt-8 fade-in shadow-sm">
+            <div class="w-16 h-16 bg-red-50 text-red-500 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
             </div>
-            <h2 class="text-2xl font-black text-slate-800 mb-2">Fetch Error</h2>
-            <p id="error-message-text" class="text-slate-600 mb-6 text-sm font-semibold"></p>
-            <button onclick="fetchQuizData()" class="bg-slate-800 hover:bg-slate-900 text-white font-bold py-3 px-8 rounded-xl transition-transform active:scale-[0.98] shadow-lg">Retry Connection</button>
+            <h2 id="error-heading" class="text-2xl font-black text-slate-800 mb-2">Fetch Error</h2>
+            <p id="error-message-text" class="text-slate-600 mb-6 text-sm font-medium leading-relaxed whitespace-pre-line"></p>
+            <div class="flex flex-col sm:flex-row justify-center gap-3">
+                <button id="error-home-btn" type="button" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-3 px-6 rounded-xl transition-all active:scale-95">
+                    Back to Modes
+                </button>
+                <button id="retry-btn" type="button" class="bg-slate-800 hover:bg-slate-900 text-white font-bold py-3 px-6 rounded-xl transition-all active:scale-95 shadow-md">
+                    Retry Connection
+                </button>
+            </div>
         </div>
 
-        <!-- Quiz Interface -->
-        <div id="quiz-container" class="hidden bg-white rounded-3xl sm:rounded-[2.5rem] shadow-sm border border-slate-200 p-5 sm:p-12 fade-in">
-            <div class="flex justify-between items-center mb-6 sm:mb-10">
-                <span id="quiz-title" class="font-black text-blue-700 bg-blue-50 px-4 py-2 rounded-full text-xs sm:text-sm uppercase tracking-wider"></span>
-                <span class="text-xs sm:text-sm font-black text-slate-400 uppercase tracking-widest">Question <span id="current-q-num" class="text-blue-600 text-lg sm:text-xl">1</span> / <span id="total-q-num">4</span></span>
+        <!-- 4. QUIZ INTERFACE -->
+        <div id="quiz-container" class="hidden bg-white rounded-3xl sm:rounded-[2.5rem] shadow-sm border border-slate-200 p-5 sm:p-10 fade-in">
+            <!-- Top Quiz Meta Bar -->
+            <div class="flex flex-wrap justify-between items-center gap-2 mb-5 sm:mb-7">
+                <div class="flex items-center gap-2 min-w-0">
+                    <span id="quiz-title" class="font-black text-blue-700 bg-blue-50 px-3.5 py-1.5 rounded-full text-xs sm:text-sm tracking-wide truncate max-w-[240px] sm:max-w-md"></span>
+                    <button id="shuffle-btn" type="button" title="Shuffle Questions"
+                        class="inline-flex items-center gap-1 text-xs font-extrabold text-slate-500 hover:text-indigo-600 bg-slate-100 hover:bg-indigo-50 px-2.5 py-1.5 rounded-full transition-colors shrink-0">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 4h5l2 5m0 0l2 5h7m-9-5l2-5h7M4 20h5l2-5m8-10l2 2-2 2m0 8l2 2-2 2"></path>
+                        </svg>
+                        <span class="hidden sm:inline">Shuffle</span>
+                    </button>
+                </div>
+
+                <div class="flex items-center gap-3 shrink-0">
+                    <span class="text-xs font-extrabold text-emerald-700 bg-emerald-50 px-3 py-1.5 rounded-full">
+                        Score: <span id="live-score">0</span>
+                    </span>
+                    <span class="text-xs sm:text-sm font-black text-slate-400 uppercase tracking-wider">
+                        Q <span id="current-q-num" class="text-blue-600 text-base sm:text-lg">1</span> / <span id="total-q-num">4</span>
+                    </span>
+                </div>
             </div>
-           
-            <div class="w-full bg-slate-100 rounded-full h-2.5 sm:h-3 mb-8 sm:mb-10 overflow-hidden">
+
+            <!-- Progress Bar -->
+            <div class="w-full bg-slate-100 rounded-full h-2.5 mb-7 sm:mb-8 overflow-hidden">
                 <div id="progress-bar" class="bg-gradient-to-r from-blue-500 to-indigo-500 h-full rounded-full transition-all duration-500 ease-out" style="width: 25%"></div>
             </div>
-           
-            <div class="mb-8 sm:mb-10 bg-slate-50 p-6 sm:p-8 rounded-3xl border border-slate-100">
-                <h2 id="question-en" class="text-xl sm:text-3xl font-black text-slate-900 mb-3 leading-snug"></h2>
-                <h3 id="question-ko" class="text-sm sm:text-lg text-slate-500 font-semibold leading-relaxed"></h3>
+
+            <!-- Question Box -->
+            <div class="mb-6 sm:mb-8 bg-slate-50 p-5 sm:p-7 rounded-2xl sm:rounded-3xl border border-slate-100">
+                <h2 id="question-en" class="text-lg sm:text-2xl font-black text-slate-900 mb-2.5 leading-snug"></h2>
+                <h3 id="question-ko" class="text-sm sm:text-base text-slate-500 font-semibold leading-relaxed"></h3>
             </div>
-           
-            <div id="options-container" class="space-y-3 sm:space-y-4 mb-8 sm:mb-10"></div>
-           
-            <div id="feedback-container" class="hidden rounded-3xl p-5 sm:p-8 mb-8 sm:mb-10 border-2">
-                <div class="flex items-start gap-4 sm:gap-6">
-                    <div id="feedback-icon" class="mt-1 shrink-0 bg-white p-2 rounded-full shadow-sm"></div>
-                    <div>
-                        <h4 id="feedback-title" class="font-black mb-2 sm:mb-3 text-base sm:text-xl uppercase tracking-widest"></h4>
-                        <div class="space-y-2">
-                            <p id="feedback-en" class="text-sm sm:text-lg font-bold text-slate-800 leading-relaxed"></p>
+
+            <!-- Options List -->
+            <div id="options-container" class="space-y-3 mb-7 sm:mb-8"></div>
+
+            <!-- Feedback / Explanation Box -->
+            <div id="feedback-container" class="hidden rounded-2xl sm:rounded-3xl p-5 sm:p-7 mb-7 sm:mb-8 border-2">
+                <div class="flex items-start gap-3.5 sm:gap-5">
+                    <div id="feedback-icon" class="mt-0.5 shrink-0 bg-white p-2 rounded-full shadow-sm"></div>
+                    <div class="min-w-0">
+                        <h4 id="feedback-title" class="font-black mb-2 text-sm sm:text-lg uppercase tracking-wider"></h4>
+                        <div class="space-y-1.5">
+                            <p id="feedback-en" class="text-sm sm:text-base font-bold text-slate-800 leading-relaxed"></p>
                             <p id="feedback-ko" class="text-xs sm:text-sm font-semibold text-slate-500 leading-relaxed"></p>
                         </div>
                     </div>
                 </div>
             </div>
-           
-            <div class="flex justify-end pt-4 sm:pt-6 border-t-2 border-slate-50">
-                <button id="next-btn" class="hidden w-full sm:w-auto bg-slate-800 hover:bg-slate-900 active:scale-[0.98] text-white font-black py-4 px-10 rounded-2xl transition-all shadow-lg hover:shadow-xl text-base sm:text-lg tracking-wide uppercase">Next Question</button>
+
+            <!-- Footer Action -->
+            <div class="flex justify-end pt-4 border-t border-slate-100">
+                <button id="next-btn" type="button"
+                    class="hidden w-full sm:w-auto bg-slate-800 hover:bg-slate-900 active:scale-[0.98] text-white font-black py-3.5 px-8 sm:py-4 sm:px-10 rounded-2xl transition-all shadow-lg hover:shadow-xl text-sm sm:text-base tracking-wide uppercase">
+                    Next Question
+                </button>
             </div>
         </div>
 
-        <!-- 3D Flashcard Interface -->
+        <!-- 5. 3D FLASHCARD INTERFACE -->
         <div id="flashcard-container" class="hidden w-full max-w-4xl mx-auto flex flex-col items-center fade-in">
-            
-            <div class="w-full flex justify-between items-center mb-6 px-2">
-                <span class="text-xs sm:text-sm font-black text-slate-400 uppercase tracking-widest">Card <span id="fc-current" class="text-indigo-600 text-lg">1</span> / <span id="fc-total">4</span></span>
-                <span class="text-xs sm:text-sm font-black text-indigo-500 bg-indigo-50 px-4 py-2 rounded-full shadow-sm animate-pulse flex items-center gap-2">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5M7.188 2.239l.777 2.897M5.136 7.965l-2.898-.777M13.95 4.05l-2.122 2.122m-5.657 5.656l-2.12 2.122"></path></svg>
-                    Tap card to flip
+
+            <div class="w-full flex justify-between items-center mb-5 px-1">
+                <span class="text-xs sm:text-sm font-black text-slate-400 uppercase tracking-widest">
+                    Card <span id="fc-current" class="text-indigo-600 text-lg">1</span> / <span id="fc-total">4</span>
+                </span>
+                <span class="text-xs sm:text-sm font-black text-indigo-600 bg-indigo-50 px-3.5 py-1.5 rounded-full shadow-sm flex items-center gap-1.5">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5"></path>
+                    </svg>
+                    Tap card or press Space to flip
                 </span>
             </div>
 
-            <!-- The Flippable Card -->
-            <div class="w-full h-[400px] sm:h-[500px] perspective-1000 cursor-pointer group" id="flip-area">
-                <div id="flashcard-inner" class="relative w-full h-full transform-style-3d bg-white rounded-[2rem] sm:rounded-[3rem] shadow-xl sm:shadow-2xl shadow-slate-200/50 border-2 border-slate-100">
-                    
-                    <!-- Front (Question) -->
-                    <div class="flashcard-face backface-hidden p-6 sm:p-12 text-center bg-white rounded-[2rem] sm:rounded-[3rem] justify-center items-center">
-                        <div class="w-16 h-16 sm:w-20 sm:h-20 bg-indigo-50 text-indigo-500 rounded-3xl flex items-center justify-center mx-auto mb-6 sm:mb-8 transform group-hover:scale-110 transition-transform duration-300">
-                            <svg class="w-8 h-8 sm:w-10 sm:h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            <!-- Flippable 3D Card -->
+            <div class="w-full h-[420px] sm:h-[490px] perspective-1200 cursor-pointer group select-none" id="flip-area" role="button" tabindex="0" aria-label="Flip flashcard">
+                <div id="flashcard-inner" class="relative w-full h-full transform-style-3d rounded-[2rem] sm:rounded-[2.5rem] shadow-xl shadow-slate-200/60">
+
+                    <!-- Front Face (Scrollable so long questions never clip) -->
+                    <div class="flashcard-face backface-hidden p-6 sm:p-10 text-center bg-white rounded-[2rem] sm:rounded-[2.5rem] border-2 border-slate-100">
+                        <div class="w-full h-full overflow-y-auto maia-hide-scrollbar flex flex-col justify-center items-center py-2">
+                            <div class="w-14 h-14 sm:w-16 sm:h-16 bg-indigo-50 text-indigo-500 rounded-2xl flex items-center justify-center mx-auto mb-5 shrink-0 transform group-hover:scale-110 transition-transform duration-300">
+                                <svg class="w-7 h-7 sm:w-8 sm:h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                            </div>
+                            <h2 id="fc-q-en" class="text-lg sm:text-3xl font-black text-slate-800 mb-3 leading-snug"></h2>
+                            <h3 id="fc-q-ko" class="text-sm sm:text-base text-slate-400 font-bold leading-relaxed"></h3>
                         </div>
-                        <h2 id="fc-q-en" class="text-xl sm:text-4xl font-black text-slate-800 mb-3 sm:mb-4 leading-snug"></h2>
-                        <h3 id="fc-q-ko" class="text-sm sm:text-lg text-slate-400 font-bold"></h3>
                     </div>
 
-                    <!-- Back (Answer & Explanation) -->
-                    <div class="flashcard-face backface-hidden rotate-y-180 p-6 sm:p-12 bg-gradient-to-br from-indigo-50 to-blue-50 rounded-[2rem] sm:rounded-[3rem] border-4 border-indigo-100 shadow-inner">
-                        <div class="w-full h-full overflow-y-auto hide-scrollbar flex flex-col justify-center">
-                            
-                            <!-- Primary English Answer, Secondary Korean Answer -->
-                            <div class="text-center mb-6 sm:mb-8">
-                                <p class="text-xs sm:text-sm font-black text-indigo-400 tracking-widest uppercase mb-2 sm:mb-3">Correct Answer</p>
-                                <div class="bg-white inline-block px-6 py-4 rounded-3xl shadow-sm border border-indigo-100">
-                                    <h2 id="fc-answer-eng" class="text-xl sm:text-3xl font-black text-indigo-900 mb-1 leading-tight"></h2>
+                    <!-- Back Face (Answer + MAIA Analysis) -->
+                    <div class="flashcard-face backface-hidden rotate-y-180 p-6 sm:p-10 bg-gradient-to-br from-indigo-50 to-blue-50 rounded-[2rem] sm:rounded-[2.5rem] border-4 border-indigo-100">
+                        <div class="w-full h-full overflow-y-auto maia-hide-scrollbar flex flex-col justify-center py-1">
+
+                            <!-- Correct Answer Highlight -->
+                            <div class="text-center mb-5 sm:mb-7">
+                                <p class="text-xs font-black text-indigo-400 tracking-widest uppercase mb-2">Correct Answer</p>
+                                <div class="bg-white inline-block px-5 py-3.5 rounded-2xl shadow-sm border border-indigo-100 max-w-full">
+                                    <h2 id="fc-answer-eng" class="text-lg sm:text-2xl font-black text-indigo-900 mb-0.5 leading-tight"></h2>
                                     <h3 id="fc-answer-kor" class="text-xs sm:text-sm font-bold text-indigo-400"></h3>
                                 </div>
                             </div>
-                            
+
                             <!-- MAIA's Analysis -->
-                            <div class="bg-white p-5 sm:p-8 rounded-3xl shadow-sm border border-slate-100 text-left">
-                                <div class="flex items-center gap-2 mb-3 sm:mb-4">
-                                    <svg class="w-5 h-5 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
-                                    <p class="text-xs sm:text-sm font-black text-slate-400 tracking-widest uppercase">MAIA's Analysis</p>
+                            <div class="bg-white p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-100 text-left">
+                                <div class="flex items-center gap-2 mb-2.5">
+                                    <svg class="w-4 h-4 text-amber-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                                    </svg>
+                                    <p class="text-xs font-black text-slate-400 tracking-widest uppercase">MAIA's Analysis</p>
                                 </div>
-                                <p id="fc-exp-en" class="text-sm sm:text-lg font-bold text-slate-800 mb-2 leading-relaxed"></p>
+                                <p id="fc-exp-en" class="text-sm sm:text-base font-bold text-slate-800 mb-2 leading-relaxed"></p>
                                 <p id="fc-exp-ko" class="text-xs sm:text-sm font-semibold text-slate-500 leading-relaxed"></p>
                             </div>
                         </div>
@@ -208,29 +421,52 @@
                 </div>
             </div>
 
-            <!-- Flashcard Navigation -->
-            <div class="flex justify-center gap-3 sm:gap-6 mt-8 sm:mt-10 w-full max-w-md px-4 sm:px-0">
-                <button id="fc-prev-btn" class="w-1/2 bg-white border-2 border-slate-200 hover:border-slate-300 text-slate-600 font-black py-4 px-2 sm:px-6 rounded-2xl transition-all disabled:opacity-30 uppercase tracking-wider text-xs sm:text-base">Previous</button>
-                <button id="fc-next-btn" class="w-1/2 bg-indigo-600 hover:bg-indigo-700 text-white font-black py-4 px-2 sm:px-6 rounded-2xl transition-all shadow-[0_4px_15px_rgb(79,70,229,0.3)] uppercase tracking-wider text-xs sm:text-base">Next</button>
+            <!-- Flashcard Controls -->
+            <div class="flex justify-center gap-3 sm:gap-5 mt-7 w-full max-w-md px-2 sm:px-0">
+                <button id="fc-prev-btn" type="button"
+                    class="w-1/2 bg-white border-2 border-slate-200 hover:border-slate-300 text-slate-600 font-black py-3.5 px-4 rounded-2xl transition-all disabled:opacity-35 disabled:cursor-not-allowed uppercase tracking-wider text-xs sm:text-sm">
+                    Previous
+                </button>
+                <button id="fc-next-btn" type="button"
+                    class="w-1/2 bg-indigo-600 hover:bg-indigo-700 text-white font-black py-3.5 px-4 rounded-2xl transition-all shadow-[0_4px_15px_rgb(79,70,229,0.28)] uppercase tracking-wider text-xs sm:text-sm">
+                    Next Card
+                </button>
             </div>
         </div>
 
-        <!-- Results UI -->
-        <div id="results-container" class="hidden bg-white rounded-[2rem] sm:rounded-[3rem] shadow-sm border border-slate-200 p-8 sm:p-16 text-center fade-in">
-            <div class="w-20 h-20 sm:w-28 sm:h-28 bg-green-100 text-green-500 rounded-full flex items-center justify-center mx-auto mb-6 sm:mb-8 shadow-inner">
-                <svg class="w-10 h-10 sm:w-14 sm:h-14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+        <!-- 6. RESULTS INTERFACE -->
+        <div id="results-container" class="hidden bg-white rounded-3xl sm:rounded-[2.5rem] shadow-sm border border-slate-200 p-7 sm:p-14 text-center fade-in max-w-3xl mx-auto">
+            <div class="w-20 h-20 sm:w-24 sm:h-24 bg-emerald-100 text-emerald-500 rounded-full flex items-center justify-center mx-auto mb-6 shadow-inner">
+                <svg class="w-10 h-10 sm:w-12 sm:h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path>
+                </svg>
             </div>
-            <h2 class="text-2xl sm:text-4xl font-black text-slate-900 mb-3 tracking-tight">Module Mastered!</h2>
-            <p class="text-sm sm:text-lg text-slate-500 font-semibold mb-8">MAIA is proud of you! You finished <span id="result-title" class="font-black text-blue-600"></span>.</p>
-           
-            <div class="bg-slate-50 rounded-3xl p-6 sm:p-10 mb-8 sm:mb-10 inline-block min-w-[200px] sm:min-w-[300px] border-2 border-slate-100 shadow-sm">
-                <p class="text-xs sm:text-sm font-black text-slate-400 uppercase tracking-widest mb-2">Final Score</p>
-                <p class="text-4xl sm:text-6xl font-black text-blue-600"><span id="final-score">0</span><span class="text-2xl sm:text-4xl text-slate-300 mx-2">/</span><span id="final-total" class="text-2xl sm:text-4xl text-slate-400">4</span></p>
+            <h2 id="result-headline" class="text-2xl sm:text-4xl font-black text-slate-900 mb-2.5 tracking-tight">Module Complete!</h2>
+            <p class="text-sm sm:text-base text-slate-500 font-semibold mb-7">
+                You finished <span id="result-title" class="font-black text-blue-600"></span>.
+            </p>
+
+            <div class="bg-slate-50 rounded-3xl p-6 sm:p-8 mb-8 inline-block min-w-[220px] sm:min-w-[280px] border-2 border-slate-100">
+                <p id="result-score-label" class="text-xs font-black text-slate-400 uppercase tracking-widest mb-2">Final Score</p>
+                <p class="text-4xl sm:text-5xl font-black text-blue-600">
+                    <span id="final-score">0</span><span class="text-2xl sm:text-3xl text-slate-300 mx-1.5">/</span><span id="final-total" class="text-2xl sm:text-3xl text-slate-400">0</span>
+                </p>
+                <p id="result-percent" class="text-xs font-extrabold text-emerald-600 mt-2"></p>
             </div>
-           
-            <div class="flex flex-col sm:flex-row justify-center gap-4 sm:gap-6">
-                <button id="restart-btn" class="w-full sm:w-auto bg-white border-2 border-slate-200 hover:border-slate-300 active:scale-[0.98] text-slate-700 font-black py-4 px-10 rounded-2xl transition-all uppercase tracking-wide text-sm sm:text-base">Try Again</button>
-                <button id="next-lesson-btn" class="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white font-black py-4 px-10 rounded-2xl transition-all shadow-[0_4px_15px_rgb(37,99,235,0.3)] uppercase tracking-wide text-sm sm:text-base">Next Module</button>
+
+            <div class="flex flex-col sm:flex-row justify-center gap-3 sm:gap-4">
+                <button id="restart-btn" type="button"
+                    class="w-full sm:w-auto bg-white border-2 border-slate-200 hover:border-slate-300 active:scale-[0.98] text-slate-700 font-black py-3.5 px-8 rounded-2xl transition-all uppercase tracking-wide text-xs sm:text-sm">
+                    Try Again
+                </button>
+                <button id="switch-result-mode-btn" type="button"
+                    class="w-full sm:w-auto bg-indigo-50 hover:bg-indigo-100 active:scale-[0.98] text-indigo-700 font-black py-3.5 px-8 rounded-2xl transition-all uppercase tracking-wide text-xs sm:text-sm">
+                    Review Flashcards
+                </button>
+                <button id="next-lesson-btn" type="button"
+                    class="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white font-black py-3.5 px-8 rounded-2xl transition-all shadow-[0_4px_15px_rgb(37,99,235,0.28)] uppercase tracking-wide text-xs sm:text-sm">
+                    Next Module
+                </button>
             </div>
         </div>
     </main>
@@ -238,96 +474,277 @@
 
 <script>
 (function() {
-    // ==========================================
-    // DYNAMIC MULTI-REPO CONFIGURATION
-    // ==========================================
-    const SUBJECT_URLS = {
-        "Mechatronics Midterms": "https://raw.githubusercontent.com/yjmechray/Mechatronics/refs/heads/main/Mechatronics_Midterms.json",
-        "CNC Programming": "https://raw.githubusercontent.com/yjmechray/CNC-Programming/refs/heads/main/CNC_Prog_Quiz.json"
+    'use strict';
+
+    // =========================================================================
+    // MECHATRONICS REPOSITORY CONFIGURATION
+    // Paste your new Finals GitHub Raw JSON URL into finals.url once published!
+    // =========================================================================
+    const MECHATRONICS_REPOS = {
+        midterms: {
+            url: "https://raw.githubusercontent.com/yjmechray/Mechatronics/refs/heads/main/Mechatronics_Midterms.json",
+            rootKey: "Mechatronics Midterms",
+            scope: "Weeks 1 – 7",
+            badge: "Live Archive",
+            desc: "Core foundations, engineering materials, microstructures, heat treatments, and casting fundamentals."
+        },
+        finals: {
+            url: "https://raw.githubusercontent.com/yjmechray/Mechatronics/refs/heads/main/Mechatronics_Finals.json",
+            rootKey: "Mechatronics Finals",
+            scope: "Weeks 8 – 14",
+            badge: "Live Finals",
+            desc: "Injection molding, lathe & milling machining, CNC systems, NC programming, machining centers, and CAM."
+        }
     };
 
-    let currentSubject = "Mechatronics Midterms"; 
+    // =========================================================================
+    // APPLICATION STATE
+    // =========================================================================
+    let currentTerm = "midterms"; // "midterms" | "finals"
     let quizData = {};
     let currentWeek = null;
     let currentLesson = null;
     let currentQuestions = [];
-    
-    // State Tracking
+
     let currentQIndex = 0;
     let score = 0;
     let hasAnswered = false;
     let isFlashcardMode = false;
     let isCardFlipped = false;
 
-    // DOM Elements Cache
+    // =========================================================================
+    // SCOPED DOM HELPERS
+    // =========================================================================
     const wrapper = document.getElementById('maia-app-wrapper');
+    if (!wrapper) return;
     const getEl = (id) => wrapper.querySelector('#' + id);
 
-    const subjectSelector = getEl('subject-selector');
+    const landingContainer = getEl('landing-container');
+    const mainHeader = getEl('main-header');
     const loadingContainer = getEl('loading-container');
     const errorContainer = getEl('error-container');
-    const mainHeader = getEl('main-header');
-    
-    // Containers
     const quizContainer = getEl('quiz-container');
     const flashcardContainer = getEl('flashcard-container');
     const resultsContainer = getEl('results-container');
-    
-    // Buttons & Icons
+
     const toggleModeBtn = getEl('toggle-mode-btn');
-    const modeIcon = getEl('mode-icon');
     const modeText = getEl('mode-text');
     const nextBtn = getEl('next-btn');
 
-    // UI Icons
-    const iconCorrect = `<svg class="w-8 h-8 sm:w-10 sm:h-10 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>`;
-    const iconWrong = `<svg class="w-8 h-8 sm:w-10 sm:h-10 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M6 18L18 6M6 6l12 12"></path></svg>`;
+    const iconCorrect = `<svg class="w-7 h-7 sm:w-8 sm:h-8 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>`;
+    const iconWrong = `<svg class="w-7 h-7 sm:w-8 sm:h-8 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M6 18L18 6M6 6l12 12"></path></svg>`;
 
-    // ==========================================
-    // CORE LANGUAGE PARSER (Fixes Mobile UI & Splitting)
-    // ==========================================
-    function parseLanguage(text) {
-        if (!text) return { eng: '', kor: '' };
-        let engText = text;
-        let korText = "";
+    // =========================================================================
+    // SMART PARSERS (Week Labels + Bilingual Options)
+    // =========================================================================
 
-        // Attempt to split string by space into Korean and English parts
-        const match = text.match(/^(.*?)\s+(.*)$/);
+    /**
+     * Extracts a compact pill code (e.g. "W1") and clean title ("Foundations & Automation")
+     * from any week key without modifying the underlying JSON file.
+     */
+    function parseWeekLabel(rawKey, index) {
+        const clean = String(rawKey || '').trim();
+
+        // Format: "Week 1: Foundations & Automation" or "Week 8 - Plastic Working"
+        let match = clean.match(/^Week\s*(\d+)\s*[:\-–—]?\s*(.*)$/i);
         if (match) {
-            let p1 = match[1];
-            let p2 = match[2];
-            // If part 1 has Hangul and part 2 does not
-            if (/[가-힣]/.test(p1) && !/[가-힣]/.test(p2)) {
-                korText = p1; engText = p2;
-            } 
-            // If part 2 has Hangul and part 1 does not
-            else if (!/[가-힣]/.test(p1) && /[가-힣]/.test(p2)) {
-                engText = p1; korText = p2;
+            return {
+                short: `W${match[1]}`,
+                title: match[2].trim() || `Week ${match[1]}`
+            };
+        }
+
+        // Format: "W1: Foundations" or "W8 Plastic Working"
+        match = clean.match(/^W(\d+)\s*[:\-–—]?\s*(.*)$/i);
+        if (match) {
+            return {
+                short: `W${match[1]}`,
+                title: match[2].trim() || `Week ${match[1]}`
+            };
+        }
+
+        // Format: "10주차: 머시닝센터(MCT)"
+        match = clean.match(/^(\d+)\s*주차\s*[:\-–—]?\s*(.*)$/);
+        if (match) {
+            return {
+                short: `W${match[1]}`,
+                title: match[2].trim() || `${match[1]}주차`
+            };
+        }
+
+        // Format: "Module 3: Topic" / "Chapter 2: Topic"
+        match = clean.match(/^(Module|Chapter|Unit|Part)\s*(\d+)\s*[:\-–—]?\s*(.*)$/i);
+        if (match) {
+            return {
+                short: `${match[1][0].toUpperCase()}${match[2]}`,
+                title: match[3].trim() || clean
+            };
+        }
+
+        // Generic colon-separated label
+        if (clean.includes(':')) {
+            const parts = clean.split(':');
+            const left = parts[0].trim();
+            const right = parts.slice(1).join(':').trim();
+            return {
+                short: left.length <= 8 ? left : `W${index + 1}`,
+                title: right || left
+            };
+        }
+
+        return {
+            short: clean.length <= 6 ? clean : `W${index + 1}`,
+            title: clean
+        };
+    }
+
+    /**
+     * Cleans and splits bilingual option text safely.
+     * Supports:
+     *  1. Object options: { en: "...", ko: "..." }
+     *  2. Legacy underscore format: "Lathe_rotates_workpiece 가공물회전(선반)", "PLC_and_FMS PLC와FMS"
+     *  3. True/False O/X pairs: "True O", "False X"
+     *  4. Pipe-separated: "Stepper Motor | 스테퍼 모터"
+     *  5. Parenthesized Hangul: "CNC Machine (CNC 공작기계)"
+     *  6. Natural spaces: "Stepper Motor 스테퍼 모터" or "스테퍼 모터 Stepper Motor"
+     */
+    function parseLanguage(rawOption) {
+        if (!rawOption) return { eng: '', kor: '' };
+
+        // 1. Object schema support for future JSON files
+        if (typeof rawOption === 'object') {
+            return {
+                eng: String(rawOption.en || rawOption.eng || '').replace(/_/g, ' ').trim(),
+                kor: String(rawOption.ko || rawOption.kor || '').replace(/_/g, ' ').trim()
+            };
+        }
+
+        const text = String(rawOption).trim();
+        const hasHangul = (str) => /[가-힣]/.test(str);
+
+        // 2. Explicit pipe delimiter
+        if (text.includes('|')) {
+            const [left, right] = text.split('|').map(s => s.replace(/_/g, ' ').trim());
+            if (hasHangul(left) && !hasHangul(right)) return { eng: right, kor: left };
+            return { eng: left, kor: right || '' };
+        }
+
+        // 3. True O / False X special case
+        if (/^True\s+O$/i.test(text)) return { eng: 'True', kor: 'O (맞음)' };
+        if (/^False\s+X$/i.test(text)) return { eng: 'False', kor: 'X (틀림)' };
+
+        // 4. Trailing parentheses with Korean when outer prefix has no Hangul
+        //    e.g., "CNC Lathe (CNC 선반)" -> eng: "CNC Lathe", kor: "CNC 선반"
+        const parenMatch = text.match(/^(.+?)\s*\(([^()]*[가-힣][^()]*)\)\s*$/);
+        if (parenMatch && !hasHangul(parenMatch[1])) {
+            return {
+                eng: parenMatch[1].replace(/_/g, ' ').trim(),
+                kor: parenMatch[2].replace(/_/g, ' ').trim()
+            };
+        }
+
+        // 5. Underscore-joined English first token followed by a Korean phrase
+        //    (Handles acronym-led Korean phrases like "DNC_system_integration_possible DNC 시스템과 통합이 가능하다")
+        const tokens = text.split(/\s+/);
+        if (tokens.length > 1 && tokens[0].includes('_') && !hasHangul(tokens[0])) {
+            const rest = tokens.slice(1).join(' ');
+            if (hasHangul(rest)) {
+                return {
+                    eng: tokens[0].replace(/_/g, ' ').trim(),
+                    kor: rest.replace(/_/g, ' ').trim()
+                };
             }
         }
-        
-        // Remove ALL underscores and replace with natural spaces
-        engText = engText.replace(/_/g, ' ').trim();
-        korText = korText.replace(/_/g, ' ').trim();
 
-        return { eng: engText, kor: korText };
+        // 6. Token-boundary split (handles natural spaces in either language order)
+        let firstKorIdx = -1;
+        let lastKorIdx = -1;
+
+        for (let i = 0; i < tokens.length; i++) {
+            if (hasHangul(tokens[i])) {
+                if (firstKorIdx === -1) firstKorIdx = i;
+                lastKorIdx = i;
+            }
+        }
+
+        if (firstKorIdx > 0) {
+            // English first, Korean second (handles "PLC_and_FMS PLC와FMS" and "Stepper Motor 스테퍼 모터")
+            const engPart = tokens.slice(0, firstKorIdx).join(' ').replace(/_/g, ' ').trim();
+            const korPart = tokens.slice(firstKorIdx).join(' ').replace(/_/g, ' ').trim();
+            return { eng: engPart, kor: korPart };
+        }
+
+        if (firstKorIdx === 0 && lastKorIdx < tokens.length - 1) {
+            // Korean first, English second (handles "스테퍼 모터 Stepper Motor")
+            const korPart = tokens.slice(0, lastKorIdx + 1).join(' ').replace(/_/g, ' ').trim();
+            const engPart = tokens.slice(lastKorIdx + 1).join(' ').replace(/_/g, ' ').trim();
+            return { eng: engPart, kor: korPart };
+        }
+
+        // Single-language fallback
+        return { eng: text.replace(/_/g, ' ').trim(), kor: '' };
     }
 
-    function initDropdown() {
-        subjectSelector.innerHTML = '';
-        Object.keys(SUBJECT_URLS).forEach(subject => {
-            const option = document.createElement('option');
-            option.value = subject;
-            option.innerText = subject;
-            subjectSelector.appendChild(option);
-        });
-        subjectSelector.value = currentSubject;
-        subjectSelector.addEventListener('change', (e) => {
-            currentSubject = e.target.value;
-            fetchQuizData();
-        });
+    /**
+     * Counts total questions across all lessons in a week.
+     */
+    function countWeekQuestions(weekObj) {
+        if (!weekObj || typeof weekObj !== 'object') return 0;
+        return Object.values(weekObj).reduce((sum, list) => sum + (Array.isArray(list) ? list.length : 0), 0);
     }
 
+    // =========================================================================
+    // LANDING PAGE LOGIC
+    // =========================================================================
+    function updateLandingCards() {
+        // Midterms card info
+        getEl('midterms-scope').textContent = MECHATRONICS_REPOS.midterms.scope;
+        getEl('midterms-desc').textContent = MECHATRONICS_REPOS.midterms.desc;
+        getEl('midterms-status-badge').textContent = MECHATRONICS_REPOS.midterms.url ? MECHATRONICS_REPOS.midterms.badge : 'Setup Needed';
+
+        // Finals card info
+        getEl('finals-scope').textContent = MECHATRONICS_REPOS.finals.scope;
+        getEl('finals-desc').textContent = MECHATRONICS_REPOS.finals.desc;
+        const finalsBadge = getEl('finals-status-badge');
+        if (MECHATRONICS_REPOS.finals.url) {
+            finalsBadge.textContent = MECHATRONICS_REPOS.finals.badge || 'Live Finals';
+            finalsBadge.className = 'text-[11px] font-black uppercase tracking-wider px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200';
+        } else {
+            finalsBadge.textContent = 'Repo Pending';
+            finalsBadge.className = 'text-[11px] font-black uppercase tracking-wider px-3 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200';
+        }
+    }
+
+    function showLanding() {
+        mainHeader.classList.add('hidden');
+        loadingContainer.classList.add('hidden');
+        errorContainer.classList.add('hidden');
+        quizContainer.classList.add('hidden');
+        flashcardContainer.classList.add('hidden');
+        resultsContainer.classList.add('hidden');
+        landingContainer.classList.remove('hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function launchTerm(term) {
+        currentTerm = term;
+        landingContainer.classList.add('hidden');
+        updateHeaderBranding();
+        fetchQuizData();
+    }
+
+    function updateHeaderBranding() {
+        const isFinals = currentTerm === 'finals';
+        const badge = getEl('header-term-badge');
+        badge.textContent = isFinals ? 'Finals' : 'Midterms';
+        badge.className = isFinals
+            ? 'text-[10px] sm:text-xs font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700 shrink-0'
+            : 'text-[10px] sm:text-xs font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-700 shrink-0';
+    }
+
+    // =========================================================================
+    // DATA FETCHING & NORMALIZATION
+    // =========================================================================
     async function fetchQuizData() {
         loadingContainer.classList.remove('hidden');
         errorContainer.classList.add('hidden');
@@ -336,32 +753,70 @@
         resultsContainer.classList.add('hidden');
         mainHeader.classList.add('hidden');
 
+        const termConfig = MECHATRONICS_REPOS[currentTerm];
+        const termLabel = currentTerm === 'finals' ? 'Finals' : 'Midterms';
+        getEl('loading-title').textContent = `MAIA is loading Mechatronics (${termLabel})...`;
+
+        // Handle unconfigured Finals repo cleanly
+        if (!termConfig || !termConfig.url) {
+            loadingContainer.classList.add('hidden');
+            errorContainer.classList.remove('hidden');
+            getEl('error-heading').textContent = `${termLabel} Repo Not Connected Yet`;
+            getEl('error-message-text').textContent =
+                `Your Mechatronics ${termLabel} dataset URL is not linked yet.\n\nOnce your new GitHub repo is ready, paste its raw JSON link into MECHATRONICS_REPOS.${currentTerm}.url at the top of the script.`;
+            return;
+        }
+
         try {
-            const activeUrl = SUBJECT_URLS[currentSubject];
-            const response = await fetch(`${activeUrl}?t=${new Date().getTime()}`);
-            if (!response.ok) throw new Error(`HTTP Error ${response.status}`);
-            
+            const cacheBuster = `${termConfig.url.includes('?') ? '&' : '?'}t=${Date.now()}`;
+            const response = await fetch(`${termConfig.url}${cacheBuster}`);
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status} — verify the GitHub file path and ensure the repository is Public.`);
+            }
+
             const rawData = await response.json();
-            quizData = rawData[currentSubject] ? rawData[currentSubject] : rawData;
+
+            // Unwrap optional top-level subject/term wrapper key gracefully
+            if (termConfig.rootKey && rawData[termConfig.rootKey]) {
+                quizData = rawData[termConfig.rootKey];
+            } else {
+                const topKeys = Object.keys(rawData);
+                // If JSON has a single root wrapper object whose child values are lesson objects
+                if (topKeys.length === 1 && typeof rawData[topKeys[0]] === 'object' && !Array.isArray(rawData[topKeys[0]])) {
+                    const firstInnerVal = Object.values(rawData[topKeys[0]])[0];
+                    quizData = (firstInnerVal && !Array.isArray(firstInnerVal)) ? rawData[topKeys[0]] : rawData;
+                } else {
+                    quizData = rawData;
+                }
+            }
+
+            const weeks = Object.keys(quizData);
+            if (weeks.length === 0) {
+                throw new Error('The JSON file loaded successfully, but no weeks or questions were found.');
+            }
 
             loadingContainer.classList.add('hidden');
             mainHeader.classList.remove('hidden');
             initQuizFlow();
 
         } catch (error) {
-            console.error("Fetch Failed:", error);
+            console.error('MAIA Fetch Error:', error);
             loadingContainer.classList.add('hidden');
             errorContainer.classList.remove('hidden');
-            getEl('error-message-text').innerText = `Make sure your GitHub Repo is Public and your JSON has no syntax errors!\nDetails: ${error.message}`;
-            mainHeader.classList.remove('hidden'); // Show header to allow switching subjects
+            getEl('error-heading').textContent = 'Connection Error';
+            getEl('error-message-text').textContent =
+                `Could not load Mechatronics (${termLabel}). Make sure your GitHub repository is Public and the JSON syntax is valid.\n\nDetails: ${error.message}`;
         }
     }
 
+    // =========================================================================
+    // NAVIGATION RENDERING (Compact W1/W2/W3 Pills + External Description)
+    // =========================================================================
     function initQuizFlow() {
         const weeks = Object.keys(quizData);
-        if (weeks.length === 0) return;
         currentWeek = weeks[0];
-        currentLesson = Object.keys(quizData[currentWeek])[0];
+        const lessons = Object.keys(quizData[currentWeek] || {});
+        currentLesson = lessons[0] || null;
         renderNav();
         loadQuiz();
     }
@@ -369,37 +824,127 @@
     function renderNav() {
         const weekNav = getEl('week-nav');
         const lessonNav = getEl('lesson-nav');
-        
+        const activeWeekBanner = getEl('active-week-banner');
+        const isFinals = currentTerm === 'finals';
+        const activeWeekClass = isFinals ? 'active-finals' : 'active-midterms';
+        const activeLessonClass = isFinals ? 'active-finals' : 'active-midterms';
+
+        // 1. Render Compact Week Pills (W1, W2, W3...)
         weekNav.innerHTML = '';
-        Object.keys(quizData).forEach(week => {
+        const weeks = Object.keys(quizData);
+
+        weeks.forEach((weekKey, idx) => {
+            const parsed = parseWeekLabel(weekKey, idx);
+            const isActive = weekKey === currentWeek;
+
             const btn = document.createElement('button');
-            btn.innerText = week;
-            btn.className = `nav-btn whitespace-nowrap px-4 sm:px-6 py-2 sm:py-2.5 text-xs sm:text-sm font-bold rounded-full border-2 border-slate-200 text-slate-500 hover:bg-slate-100 transition-colors ${week === currentWeek ? 'active' : ''}`;
-            btn.onclick = () => { currentWeek = week; currentLesson = Object.keys(quizData[week])[0]; renderNav(); loadQuiz(); };
+            btn.type = 'button';
+            btn.textContent = parsed.short;
+            btn.title = `${parsed.short}: ${parsed.title}`;
+            btn.className = `week-pill whitespace-nowrap px-4 py-2 text-xs sm:text-sm font-black rounded-xl border-2 shrink-0 ${
+                isActive
+                    ? activeWeekClass
+                    : 'bg-white border-slate-200 text-slate-600 hover:border-slate-300 hover:bg-slate-50'
+            }`;
+
+            btn.onclick = () => {
+                if (currentWeek === weekKey) return;
+                currentWeek = weekKey;
+                const nextLessons = Object.keys(quizData[weekKey] || {});
+                currentLesson = nextLessons[0] || null;
+                renderNav();
+                loadQuiz();
+            };
+
             weekNav.appendChild(btn);
+
+            // Populate the external Active Week Description Banner
+            if (isActive) {
+                activeWeekBanner.classList.remove('hidden');
+                const tagEl = getEl('active-week-tag');
+                tagEl.textContent = parsed.short;
+                tagEl.className = `text-[11px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md text-white shrink-0 ${
+                    isFinals ? 'bg-indigo-600' : 'bg-blue-600'
+                }`;
+                getEl('active-week-desc').textContent = parsed.title;
+                const totalQ = countWeekQuestions(quizData[weekKey]);
+                getEl('active-week-count').textContent = `${totalQ} ${totalQ === 1 ? 'item' : 'items'}`;
+            }
         });
-       
+
+        // 2. Render Lesson Tabs with Question Count Chips
         lessonNav.innerHTML = '';
-        if (quizData[currentWeek]) {
-            Object.keys(quizData[currentWeek]).forEach(lesson => {
-                const btn = document.createElement('button');
-                btn.innerText = lesson;
-                btn.className = `lesson-btn whitespace-nowrap px-2 sm:px-3 py-3 sm:py-4 text-xs sm:text-sm font-bold text-slate-400 hover:text-slate-800 transition-colors ${lesson === currentLesson ? 'active' : ''}`;
-                btn.onclick = () => { currentLesson = lesson; renderNav(); loadQuiz(); };
-                lessonNav.appendChild(btn);
-            });
-        }
+        const weekLessons = quizData[currentWeek] || {};
+
+        Object.keys(weekLessons).forEach((lessonKey) => {
+            const count = Array.isArray(weekLessons[lessonKey]) ? weekLessons[lessonKey].length : 0;
+            const isActive = lessonKey === currentLesson;
+
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = `lesson-tab whitespace-nowrap pb-3 pt-1.5 text-xs sm:text-sm font-bold flex items-center gap-1.5 border-b-[3px] border-transparent ${
+                isActive ? activeLessonClass : 'text-slate-400 hover:text-slate-700'
+            }`;
+
+            const labelSpan = document.createElement('span');
+            labelSpan.textContent = lessonKey;
+
+            const badgeSpan = document.createElement('span');
+            badgeSpan.textContent = String(count);
+            badgeSpan.className = `text-[10px] font-black px-1.5 py-0.5 rounded-md ${
+                isActive
+                    ? (isFinals ? 'bg-indigo-100 text-indigo-700' : 'bg-blue-100 text-blue-700')
+                    : 'bg-slate-100 text-slate-400'
+            }`;
+
+            btn.appendChild(labelSpan);
+            btn.appendChild(badgeSpan);
+
+            btn.onclick = () => {
+                if (currentLesson === lessonKey) return;
+                currentLesson = lessonKey;
+                renderNav();
+                loadQuiz();
+            };
+
+            lessonNav.appendChild(btn);
+        });
     }
 
-    function loadQuiz() {
-        currentQuestions = quizData[currentWeek][currentLesson];
+    // =========================================================================
+    // QUIZ & FLASHCARD SESSION MANAGEMENT
+    // =========================================================================
+    function loadQuiz(keepOrder = true) {
+        const rawList = (quizData[currentWeek] && quizData[currentWeek][currentLesson]) || [];
+        currentQuestions = rawList.slice();
+
+        if (!keepOrder && currentQuestions.length > 1) {
+            // Fisher-Yates shuffle
+            for (let i = currentQuestions.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [currentQuestions[i], currentQuestions[j]] = [currentQuestions[j], currentQuestions[i]];
+            }
+        }
+
         currentQIndex = 0;
         score = 0;
-        
-        getEl('quiz-title').innerText = `${currentWeek} | ${currentLesson}`;
-        getEl('total-q-num').innerText = currentQuestions.length;
-        getEl('fc-total').innerText = currentQuestions.length;
+        hasAnswered = false;
+
+        const weekIndex = Object.keys(quizData).indexOf(currentWeek);
+        const parsedWeek = parseWeekLabel(currentWeek, Math.max(weekIndex, 0));
+
+        getEl('quiz-title').textContent = `${parsedWeek.short} • ${currentLesson || ''}`;
+        getEl('total-q-num').textContent = String(currentQuestions.length);
+        getEl('fc-total').textContent = String(currentQuestions.length);
+        getEl('live-score').textContent = '0';
+
         resultsContainer.classList.add('hidden');
+
+        if (currentQuestions.length === 0) {
+            quizContainer.classList.add('hidden');
+            flashcardContainer.classList.add('hidden');
+            return;
+        }
 
         if (isFlashcardMode) {
             quizContainer.classList.add('hidden');
@@ -412,180 +957,340 @@
         }
     }
 
-    // --- MODE TOGGLE LOGIC ---
-    toggleModeBtn.onclick = () => {
-        isFlashcardMode = !isFlashcardMode;
+    function updateStudyModeButton() {
         if (isFlashcardMode) {
-            modeText.innerText = "Quiz Mode";
-            toggleModeBtn.className = "w-2/5 sm:w-auto text-xs sm:text-base font-black bg-emerald-500 hover:bg-emerald-600 text-white py-3 px-3 sm:py-3.5 sm:px-6 rounded-2xl transition-all duration-300 shadow-[0_8px_20px_rgb(16,185,129,0.3)] flex justify-center items-center gap-1.5 sm:gap-2 transform hover:-translate-y-1 ring-4 ring-emerald-50 shrink-0";
+            modeText.textContent = 'Quiz Mode';
+            toggleModeBtn.className = 'text-xs sm:text-sm font-black bg-emerald-500 hover:bg-emerald-600 active:scale-95 text-white py-2.5 px-3.5 sm:py-3 sm:px-5 rounded-xl sm:rounded-2xl transition-all duration-300 shadow-[0_6px_16px_rgb(16,185,129,0.28)] flex items-center gap-1.5 sm:gap-2 shrink-0 ring-2 ring-emerald-100';
         } else {
-            modeText.innerText = "Flashcards";
-            toggleModeBtn.className = "w-2/5 sm:w-auto text-xs sm:text-base font-black bg-indigo-600 hover:bg-indigo-700 text-white py-3 px-3 sm:py-3.5 sm:px-6 rounded-2xl transition-all duration-300 shadow-[0_8px_20px_rgb(79,70,229,0.3)] flex justify-center items-center gap-1.5 sm:gap-2 transform hover:-translate-y-1 ring-4 ring-indigo-50 shrink-0";
+            modeText.textContent = 'Flashcards';
+            toggleModeBtn.className = 'text-xs sm:text-sm font-black bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white py-2.5 px-3.5 sm:py-3 sm:px-5 rounded-xl sm:rounded-2xl transition-all duration-300 shadow-[0_6px_16px_rgb(79,70,229,0.28)] flex items-center gap-1.5 sm:gap-2 shrink-0 ring-2 ring-indigo-100';
         }
-        loadQuiz(); // Reset progress when switching modes
-    };
+    }
 
-    // --- QUIZ LOGIC ---
+    // =========================================================================
+    // QUIZ RENDERING & INTERACTION (Safe DOM construction via textContent)
+    // =========================================================================
     function renderQuestion() {
         hasAnswered = false;
         const q = currentQuestions[currentQIndex];
         const optionsContainer = getEl('options-container');
         const feedbackContainer = getEl('feedback-container');
-        
-        getEl('current-q-num').innerText = currentQIndex + 1;
-        let progress = currentQuestions.length > 1 ? (currentQIndex / currentQuestions.length) * 100 : (currentQIndex === 0 ? 50 : 100);
+
+        getEl('current-q-num').textContent = String(currentQIndex + 1);
+
+        // Accurate progress bar (starts visibly on Q1, reaches 100% on last Q)
+        const progress = ((currentQIndex + 1) / currentQuestions.length) * 100;
         getEl('progress-bar').style.width = `${progress}%`;
-       
-        // Question Text (No parsing needed, it's already split in JSON)
-        getEl('question-en').innerText = q.qE || '';
-        getEl('question-ko').innerText = q.qK || '';
-       
+
+        getEl('question-en').textContent = q.qE || '';
+        const qKoEl = getEl('question-ko');
+        qKoEl.textContent = q.qK || '';
+        qKoEl.classList.toggle('hidden', !q.qK);
+
         optionsContainer.innerHTML = '';
-        q.o.forEach((optText, index) => {
-            const parsed = parseLanguage(optText); // MAGIC HAPPENS HERE
-            
-            const btn = document.createElement('button');
-            btn.className = "option-btn w-full text-left p-4 sm:p-5 rounded-2xl sm:rounded-3xl border-2 border-slate-100 text-slate-700 bg-white shadow-sm flex items-center gap-3 sm:gap-5 active:scale-[0.98]";
-            
+        (q.o || []).forEach((optRaw, index) => {
+            const parsed = parseLanguage(optRaw);
             const letter = String.fromCharCode(65 + index);
-            const korHTML = parsed.kor ? `<span class="block text-xs sm:text-sm font-semibold text-slate-400 mt-0.5">${parsed.kor}</span>` : '';
-            
-            btn.innerHTML = `
-                <span class="flex-shrink-0 w-8 h-8 sm:w-12 sm:h-12 rounded-xl bg-slate-50 text-slate-400 font-black flex items-center justify-center border-2 border-slate-100 text-sm sm:text-lg">${letter}</span>
-                <div class="flex-grow flex flex-col justify-center">
-                    <span class="block font-black text-slate-800 text-sm sm:text-lg leading-snug">${parsed.eng}</span>
-                    ${korHTML}
-                </div>
-            `;
+
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'option-btn w-full text-left p-4 sm:p-5 rounded-2xl border-2 border-slate-100 text-slate-700 bg-white shadow-sm flex items-center gap-3.5 sm:gap-4 active:scale-[0.99]';
+
+            // Letter badge
+            const badge = document.createElement('span');
+            badge.className = 'opt-letter flex-shrink-0 w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-slate-50 text-slate-400 font-black flex items-center justify-center border-2 border-slate-100 text-sm sm:text-base transition-colors';
+            badge.textContent = letter;
+
+            // Text wrapper (using textContent prevents "<" or ">" symbols from breaking HTML)
+            const textWrap = document.createElement('div');
+            textWrap.className = 'flex-grow min-w-0 flex flex-col justify-center';
+
+            const engSpan = document.createElement('span');
+            engSpan.className = 'block font-extrabold text-slate-800 text-sm sm:text-base leading-snug break-words';
+            engSpan.textContent = parsed.eng;
+            textWrap.appendChild(engSpan);
+
+            if (parsed.kor) {
+                const korSpan = document.createElement('span');
+                korSpan.className = 'block text-xs sm:text-sm font-semibold text-slate-400 mt-0.5 break-words';
+                korSpan.textContent = parsed.kor;
+                textWrap.appendChild(korSpan);
+            }
+
+            btn.appendChild(badge);
+            btn.appendChild(textWrap);
             btn.onclick = () => handleAnswer(index);
             optionsContainer.appendChild(btn);
         });
-        
+
         feedbackContainer.classList.add('hidden');
         nextBtn.classList.add('hidden');
     }
 
-    function handleAnswer(sIdx) {
+    function handleAnswer(selectedIdx) {
         if (hasAnswered) return;
         hasAnswered = true;
-        
+
         const q = currentQuestions[currentQIndex];
-        const isCorrect = sIdx === q.a;
-        if (isCorrect) score++;
+        const isCorrect = selectedIdx === q.a;
+        if (isCorrect) {
+            score++;
+            getEl('live-score').textContent = String(score);
+        }
 
         const optionsContainer = getEl('options-container');
         optionsContainer.querySelectorAll('button').forEach((btn, idx) => {
             btn.disabled = true;
+            const badge = btn.querySelector('.opt-letter');
+
             if (idx === q.a) {
                 btn.classList.add('correct-reveal');
-                btn.querySelector('span').className = "flex-shrink-0 w-8 h-8 sm:w-12 sm:h-12 rounded-xl bg-green-500 text-white font-black flex items-center justify-center text-sm sm:text-lg border-2 border-green-500 shadow-md";
-            } else if (idx === sIdx && !isCorrect) {
+                if (badge) {
+                    badge.className = 'opt-letter flex-shrink-0 w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-emerald-500 text-white font-black flex items-center justify-center text-sm sm:text-base border-2 border-emerald-500 shadow-sm';
+                }
+            } else if (idx === selectedIdx && !isCorrect) {
                 btn.classList.add('selected-wrong');
-                btn.querySelector('span').className = "flex-shrink-0 w-8 h-8 sm:w-12 sm:h-12 rounded-xl bg-red-500 text-white font-black flex items-center justify-center text-sm sm:text-lg border-2 border-red-500 shadow-md";
+                if (badge) {
+                    badge.className = 'opt-letter flex-shrink-0 w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-red-500 text-white font-black flex items-center justify-center text-sm sm:text-base border-2 border-red-500 shadow-sm';
+                }
             } else {
-                btn.classList.add('opacity-40');
+                btn.classList.add('opacity-45');
             }
         });
 
         const feedbackContainer = getEl('feedback-container');
         getEl('feedback-icon').innerHTML = isCorrect ? iconCorrect : iconWrong;
-        getEl('feedback-title').innerText = isCorrect ? 'Spot On!' : 'MAIA Analysis';
-        getEl('feedback-title').className = isCorrect ? 'font-black mb-2 sm:mb-3 text-base sm:text-xl text-green-700 uppercase tracking-widest' : 'font-black mb-2 sm:mb-3 text-base sm:text-xl text-red-700 uppercase tracking-widest';
-        
-        feedbackContainer.className = isCorrect ? 'fade-in rounded-3xl p-5 sm:p-8 mb-8 sm:mb-10 bg-green-50/50 border-2 border-green-200' : 'fade-in rounded-3xl p-5 sm:p-8 mb-8 sm:mb-10 bg-red-50/50 border-2 border-red-200';
-        getEl('feedback-en').innerText = q.eE || '';
-        getEl('feedback-ko').innerText = q.eK || '';
+
+        const fbTitle = getEl('feedback-title');
+        fbTitle.textContent = isCorrect ? 'Spot On!' : 'MAIA Analysis';
+        fbTitle.className = isCorrect
+            ? 'font-black mb-2 text-sm sm:text-lg text-emerald-700 uppercase tracking-wider'
+            : 'font-black mb-2 text-sm sm:text-lg text-red-700 uppercase tracking-wider';
+
+        feedbackContainer.className = isCorrect
+            ? 'fade-in rounded-2xl sm:rounded-3xl p-5 sm:p-7 mb-7 sm:mb-8 bg-emerald-50/60 border-2 border-emerald-200'
+            : 'fade-in rounded-2xl sm:rounded-3xl p-5 sm:p-7 mb-7 sm:mb-8 bg-red-50/60 border-2 border-red-200';
+
+        getEl('feedback-en').textContent = q.eE || '';
+        const fbKo = getEl('feedback-ko');
+        fbKo.textContent = q.eK || '';
+        fbKo.classList.toggle('hidden', !q.eK);
+
         feedbackContainer.classList.remove('hidden');
-        
-        nextBtn.innerText = (currentQIndex === currentQuestions.length - 1) ? 'View Module Results' : 'Next Question';
+
+        nextBtn.textContent = (currentQIndex === currentQuestions.length - 1)
+            ? 'View Module Results'
+            : 'Next Question';
         nextBtn.classList.remove('hidden');
     }
 
-    nextBtn.onclick = () => {
-        if (currentQIndex < currentQuestions.length - 1) { currentQIndex++; renderQuestion(); } 
-        else showResults();
-    };
-
-    // --- FLASHCARD LOGIC ---
+    // =========================================================================
+    // 3D FLASHCARD LOGIC
+    // =========================================================================
     function renderFlashcard() {
         isCardFlipped = false;
         getEl('flashcard-inner').classList.remove('rotate-y-180');
         const q = currentQuestions[currentQIndex];
-        
-        getEl('fc-current').innerText = currentQIndex + 1;
-        getEl('fc-q-en').innerText = q.qE || '';
-        getEl('fc-q-ko').innerText = q.qK || '';
-        
-        // Parse the correct answer text
-        const correctOptRaw = q.o[q.a];
+
+        getEl('fc-current').textContent = String(currentQIndex + 1);
+        getEl('fc-q-en').textContent = q.qE || '';
+        const fcQKo = getEl('fc-q-ko');
+        fcQKo.textContent = q.qK || '';
+        fcQKo.classList.toggle('hidden', !q.qK);
+
+        const correctOptRaw = (q.o && q.o[q.a]) ? q.o[q.a] : '';
         const parsedAns = parseLanguage(correctOptRaw);
-        
-        getEl('fc-answer-eng').innerText = parsedAns.eng;
-        getEl('fc-answer-kor').innerText = parsedAns.kor;
-        
-        getEl('fc-exp-en').innerText = q.eE || '';
-        getEl('fc-exp-ko').innerText = q.eK || '';
-        
+
+        getEl('fc-answer-eng').textContent = parsedAns.eng;
+        const fcAnsKor = getEl('fc-answer-kor');
+        fcAnsKor.textContent = parsedAns.kor;
+        fcAnsKor.classList.toggle('hidden', !parsedAns.kor);
+
+        getEl('fc-exp-en').textContent = q.eE || '';
+        const fcExpKo = getEl('fc-exp-ko');
+        fcExpKo.textContent = q.eK || '';
+        fcExpKo.classList.toggle('hidden', !q.eK);
+
         getEl('fc-prev-btn').disabled = (currentQIndex === 0);
-        getEl('fc-next-btn').innerText = (currentQIndex === currentQuestions.length - 1) ? 'Finish Cards' : 'Next Card';
+        getEl('fc-next-btn').textContent = (currentQIndex === currentQuestions.length - 1)
+            ? 'Finish Cards'
+            : 'Next Card';
     }
 
-    getEl('flip-area').onclick = () => {
+    function toggleFlashcardFlip() {
         isCardFlipped = !isCardFlipped;
         getEl('flashcard-inner').classList.toggle('rotate-y-180', isCardFlipped);
-    };
+    }
 
-    getEl('fc-next-btn').onclick = () => {
-        if (currentQIndex < currentQuestions.length - 1) {
-            getEl('flashcard-inner').classList.remove('rotate-y-180');
-            setTimeout(() => { currentQIndex++; renderFlashcard(); }, 250);
-        } else {
-            score = currentQuestions.length; 
+    function stepFlashcard(delta) {
+        const target = currentQIndex + delta;
+        if (target < 0) return;
+
+        if (target >= currentQuestions.length) {
+            score = currentQuestions.length;
             showResults();
+            return;
         }
-    };
 
-    getEl('fc-prev-btn').onclick = () => {
-        if (currentQIndex > 0) {
-            getEl('flashcard-inner').classList.remove('rotate-y-180');
-            setTimeout(() => { currentQIndex--; renderFlashcard(); }, 250);
-        }
-    };
+        const inner = getEl('flashcard-inner');
+        const delay = isCardFlipped ? 220 : 0;
+        inner.classList.remove('rotate-y-180');
+        isCardFlipped = false;
+        setTimeout(() => {
+            currentQIndex = target;
+            renderFlashcard();
+        }, delay);
+    }
 
-    // --- RESULTS LOGIC ---
+    // =========================================================================
+    // RESULTS SCREEN
+    // =========================================================================
     function showResults() {
         quizContainer.classList.add('hidden');
         flashcardContainer.classList.add('hidden');
         resultsContainer.classList.remove('hidden');
-        
-        getEl('result-title').innerText = `${currentWeek} | ${currentLesson}`;
-        getEl('final-score').innerText = score;
-        getEl('final-total').innerText = currentQuestions.length;
 
-        const wKeys = Object.keys(quizData), lKeys = Object.keys(quizData[currentWeek]);
-        let nLesson = lKeys.indexOf(currentLesson) + 1, nWeek = wKeys.indexOf(currentWeek) + 1;
-        const nBtn = getEl('next-lesson-btn');
+        const weekIndex = Object.keys(quizData).indexOf(currentWeek);
+        const parsedWeek = parseWeekLabel(currentWeek, Math.max(weekIndex, 0));
 
-        if (nLesson < lKeys.length) { 
-            nBtn.innerText = "Next Lesson"; 
-            nBtn.onclick = () => { currentLesson = lKeys[nLesson]; renderNav(); loadQuiz(); }; 
-            nBtn.classList.remove('hidden'); 
+        getEl('result-title').textContent = `${parsedWeek.short}: ${parsedWeek.title} | ${currentLesson}`;
+        getEl('final-score').textContent = String(score);
+        getEl('final-total').textContent = String(currentQuestions.length);
+
+        const pct = currentQuestions.length > 0 ? Math.round((score / currentQuestions.length) * 100) : 0;
+        getEl('result-score-label').textContent = isFlashcardMode ? 'Cards Reviewed' : 'Final Score';
+        getEl('result-percent').textContent = isFlashcardMode
+            ? 'Great flashcard session!'
+            : (pct === 100 ? '100% — Perfect Mastery!' : `${pct}% Accuracy`);
+
+        getEl('result-headline').textContent = isFlashcardMode
+            ? 'Deck Complete!'
+            : (pct >= 80 ? 'Module Mastered!' : 'Good Practice Run!');
+
+        const switchBtn = getEl('switch-result-mode-btn');
+        switchBtn.textContent = isFlashcardMode ? 'Take Quiz Now' : 'Review Flashcards';
+
+        // Next Lesson / Next Week progression
+        const wKeys = Object.keys(quizData);
+        const lKeys = Object.keys(quizData[currentWeek] || {});
+        const nextLessonIdx = lKeys.indexOf(currentLesson) + 1;
+        const nextWeekIdx = wKeys.indexOf(currentWeek) + 1;
+        const nextModBtn = getEl('next-lesson-btn');
+
+        if (nextLessonIdx < lKeys.length) {
+            nextModBtn.textContent = 'Next Lesson';
+            nextModBtn.onclick = () => {
+                currentLesson = lKeys[nextLessonIdx];
+                renderNav();
+                loadQuiz();
+            };
+            nextModBtn.classList.remove('hidden');
+        } else if (nextWeekIdx < wKeys.length) {
+            const nextParsed = parseWeekLabel(wKeys[nextWeekIdx], nextWeekIdx);
+            nextModBtn.textContent = `Continue to ${nextParsed.short}`;
+            nextModBtn.onclick = () => {
+                currentWeek = wKeys[nextWeekIdx];
+                currentLesson = Object.keys(quizData[currentWeek])[0];
+                renderNav();
+                loadQuiz();
+            };
+            nextModBtn.classList.remove('hidden');
+        } else {
+            nextModBtn.classList.add('hidden');
         }
-        else if (nWeek < wKeys.length) { 
-            nBtn.innerText = "Next Week"; 
-            nBtn.onclick = () => { currentWeek = wKeys[nWeek]; currentLesson = Object.keys(quizData[currentWeek])[0]; renderNav(); loadQuiz(); }; 
-            nBtn.classList.remove('hidden'); 
-        }
-        else { nBtn.classList.add('hidden'); }
     }
 
-    getEl('restart-btn').onclick = loadQuiz;
+    // =========================================================================
+    // EVENT LISTENERS & KEYBOARD SHORTCUTS
+    // =========================================================================
+    function bindEvents() {
+        getEl('select-midterms-btn').addEventListener('click', () => launchTerm('midterms'));
+        getEl('select-finals-btn').addEventListener('click', () => launchTerm('finals'));
 
-    // Start App
-    window.addEventListener('DOMContentLoaded', () => {
-        initDropdown();
-        fetchQuizData();
-    });
+        getEl('back-home-btn').addEventListener('click', showLanding);
+        getEl('error-home-btn').addEventListener('click', showLanding);
+        getEl('retry-btn').addEventListener('click', fetchQuizData);
+
+        toggleModeBtn.addEventListener('click', () => {
+            isFlashcardMode = !isFlashcardMode;
+            updateStudyModeButton();
+            loadQuiz(true);
+        });
+
+        getEl('shuffle-btn').addEventListener('click', () => loadQuiz(false));
+
+        nextBtn.addEventListener('click', () => {
+            if (currentQIndex < currentQuestions.length - 1) {
+                currentQIndex++;
+                renderQuestion();
+            } else {
+                showResults();
+            }
+        });
+
+        getEl('flip-area').addEventListener('click', toggleFlashcardFlip);
+        getEl('fc-prev-btn').addEventListener('click', () => stepFlashcard(-1));
+        getEl('fc-next-btn').addEventListener('click', () => stepFlashcard(1));
+
+        getEl('restart-btn').addEventListener('click', () => loadQuiz(true));
+        getEl('switch-result-mode-btn').addEventListener('click', () => {
+            isFlashcardMode = !isFlashcardMode;
+            updateStudyModeButton();
+            loadQuiz(true);
+        });
+
+        // Desktop Keyboard Shortcuts (Quiz & Flashcards)
+        document.addEventListener('keydown', (e) => {
+            if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
+
+            const inQuiz = !quizContainer.classList.contains('hidden');
+            const inFlashcard = !flashcardContainer.classList.contains('hidden');
+
+            if (inQuiz) {
+                if (!hasAnswered) {
+                    const key = e.key.toUpperCase();
+                    const optCount = (currentQuestions[currentQIndex]?.o || []).length;
+                    let pickIdx = -1;
+                    if (['1', '2', '3', '4'].includes(key)) pickIdx = Number(key) - 1;
+                    else if (['A', 'B', 'C', 'D'].includes(key)) pickIdx = key.charCodeAt(0) - 65;
+                    if (pickIdx >= 0 && pickIdx < optCount) {
+                        e.preventDefault();
+                        handleAnswer(pickIdx);
+                    }
+                } else if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    nextBtn.click();
+                }
+            } else if (inFlashcard) {
+                if (e.key === ' ' || e.key === 'Enter') {
+                    e.preventDefault();
+                    toggleFlashcardFlip();
+                } else if (e.key === 'ArrowRight') {
+                    e.preventDefault();
+                    stepFlashcard(1);
+                } else if (e.key === 'ArrowLeft') {
+                    e.preventDefault();
+                    stepFlashcard(-1);
+                }
+            }
+        });
+    }
+
+    // =========================================================================
+    // RELIABLE INITIALIZATION (GoDaddy Embed-Safe)
+    // =========================================================================
+    function startApp() {
+        updateLandingCards();
+        updateStudyModeButton();
+        bindEvents();
+        showLanding();
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', startApp);
+    } else {
+        startApp();
+    }
 })();
 </script>
 </body>
