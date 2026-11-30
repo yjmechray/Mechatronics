@@ -14,8 +14,10 @@
 .wk-pill{transition:all .2s ease}
 .wk-pill.act-m{background:#2563eb;color:#fff;border-color:#2563eb;box-shadow:0 4px 12px -2px rgba(37,99,235,.35)}
 .wk-pill.act-f{background:#4f46e5;color:#fff;border-color:#4f46e5;box-shadow:0 4px 12px -2px rgba(79,70,229,.35)}
+.wk-pill.act-g{background:#059669;color:#fff;border-color:#059669;box-shadow:0 4px 12px -2px rgba(5,150,105,.35)}
 .ls-tab.act-m{color:#2563eb;border-bottom-color:#2563eb;font-weight:800}
 .ls-tab.act-f{color:#4f46e5;border-bottom-color:#4f46e5;font-weight:800}
+.ls-tab.act-g{color:#059669;border-bottom-color:#059669;font-weight:800}
 .opt-btn{transition:all .2s ease}
 @media(hover:hover){.opt-btn:not(:disabled):hover{border-color:#93c5fd;background:#eff6ff;transform:translateY(-1px)}}
 .opt-btn.ok{border-color:#22c55e;background:#f0fdf4;box-shadow:0 0 0 2px #22c55e}
@@ -63,45 +65,60 @@
 
 <main class="flex-grow max-w-5xl mx-auto w-full px-2.5 sm:px-4 py-4 sm:py-8">
 
-  <!-- 1. Landing Page (Midterms vs Finals) -->
-  <section id="land" class="fade max-w-4xl mx-auto py-1 sm:py-6">
+  <!-- 1. Landing Page (Midterms, Finals, Terminology Flashcards) -->
+  <section id="land" class="fade max-w-5xl mx-auto py-1 sm:py-6">
     <div class="text-center mb-5 sm:mb-8">
       <div class="inline-flex items-center gap-2 bg-white border border-slate-200 shadow-sm px-3.5 py-1 rounded-full mb-2.5 sm:mb-3">
         <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
         <span class="text-[11px] sm:text-xs font-extrabold uppercase tracking-widest text-slate-600">MAIA Study Hub &bull; Mechatronics</span>
       </div>
       <h1 class="text-2xl sm:text-5xl font-black text-slate-900 tracking-tight mb-2">Mechatronics Quiz Engine</h1>
-      <p class="text-xs sm:text-base font-medium text-slate-500 max-w-xl mx-auto px-2">"I'm here to make your study lighter!" Pick an exam track for interactive drills and 3D flashcards.</p>
+      <p class="text-xs sm:text-base font-medium text-slate-500 max-w-xl mx-auto px-2">"I'm here to make your study lighter!" Pick an exam track or drill the full semester glossary.</p>
     </div>
 
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-5">
-      <button id="go-mid" type="button" class="group text-left bg-white rounded-3xl p-5 sm:p-8 border-2 border-slate-200 hover:border-blue-500 active:scale-[0.99] sm:hover:-translate-y-1 shadow-sm hover:shadow-xl transition-all flex flex-col justify-between">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5 sm:gap-5">
+      <button id="go-mid" type="button" class="group text-left bg-white rounded-3xl p-5 sm:p-7 border-2 border-slate-200 hover:border-blue-500 active:scale-[0.99] sm:hover:-translate-y-1 shadow-sm hover:shadow-xl transition-all flex flex-col justify-between">
         <div>
           <div class="flex items-center justify-between mb-3 sm:mb-4">
             <span class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-blue-50 text-blue-600 group-hover:bg-blue-600 group-hover:text-white transition-colors flex items-center justify-center text-lg sm:text-xl font-black">M</span>
-            <span class="text-[10px] sm:text-[11px] font-black uppercase px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Live Archive</span>
+            <span class="text-[10px] sm:text-[11px] font-black uppercase px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200">Live Archive</span>
           </div>
-          <h2 class="text-xl sm:text-3xl font-black text-slate-900 mb-1.5 sm:mb-2 group-hover:text-blue-600 transition-colors">Midterms Mode</h2>
+          <h2 class="text-xl sm:text-2xl font-black text-slate-900 mb-1.5 sm:mb-2 group-hover:text-blue-600 transition-colors">Midterms Mode</h2>
           <p class="text-xs sm:text-sm font-medium text-slate-500 mb-4 sm:mb-6 leading-relaxed">Foundations, engineering materials, microstructures, heat treatments, and casting basics.</p>
         </div>
         <div class="flex items-center justify-between pt-3 sm:pt-4 border-t border-slate-100">
           <span class="text-[11px] sm:text-xs font-extrabold uppercase text-slate-400">Weeks 1 &ndash; 7</span>
-          <span class="text-xs sm:text-sm font-black text-blue-600">Launch Midterms &#8594;</span>
+          <span class="text-xs sm:text-sm font-black text-blue-600">Launch &#8594;</span>
         </div>
       </button>
 
-      <button id="go-fin" type="button" class="group text-left bg-white rounded-3xl p-5 sm:p-8 border-2 border-indigo-200 hover:border-indigo-600 active:scale-[0.99] sm:hover:-translate-y-1 shadow-sm hover:shadow-xl transition-all flex flex-col justify-between">
+      <button id="go-fin" type="button" class="group text-left bg-white rounded-3xl p-5 sm:p-7 border-2 border-indigo-200 hover:border-indigo-600 active:scale-[0.99] sm:hover:-translate-y-1 shadow-sm hover:shadow-xl transition-all flex flex-col justify-between">
         <div>
           <div class="flex items-center justify-between mb-3 sm:mb-4">
             <span class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-indigo-50 text-indigo-600 group-hover:bg-indigo-600 group-hover:text-white transition-colors flex items-center justify-center text-lg sm:text-xl font-black">F</span>
             <span class="text-[10px] sm:text-[11px] font-black uppercase px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">Live Finals</span>
           </div>
-          <h2 class="text-xl sm:text-3xl font-black text-slate-900 mb-1.5 sm:mb-2 group-hover:text-indigo-600 transition-colors">Finals Mode</h2>
+          <h2 class="text-xl sm:text-2xl font-black text-slate-900 mb-1.5 sm:mb-2 group-hover:text-indigo-600 transition-colors">Finals Mode</h2>
           <p class="text-xs sm:text-sm font-medium text-slate-500 mb-4 sm:mb-6 leading-relaxed">Injection molding, lathe &amp; milling, CNC systems, NC programming, machining centers &amp; CAM.</p>
         </div>
         <div class="flex items-center justify-between pt-3 sm:pt-4 border-t border-slate-100">
           <span class="text-[11px] sm:text-xs font-extrabold uppercase text-slate-400">Weeks 8 &ndash; 14</span>
-          <span class="text-xs sm:text-sm font-black text-indigo-600">Launch Finals &#8594;</span>
+          <span class="text-xs sm:text-sm font-black text-indigo-600">Launch &#8594;</span>
+        </div>
+      </button>
+
+      <button id="go-glo" type="button" class="group text-left bg-white rounded-3xl p-5 sm:p-7 border-2 border-emerald-200 hover:border-emerald-600 active:scale-[0.99] sm:hover:-translate-y-1 shadow-sm hover:shadow-xl transition-all flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-3 sm:mb-4">
+            <span class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-emerald-50 text-emerald-600 group-hover:bg-emerald-600 group-hover:text-white transition-colors flex items-center justify-center text-lg sm:text-xl font-black">T</span>
+            <span class="text-[10px] sm:text-[11px] font-black uppercase px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">215 Terms</span>
+          </div>
+          <h2 class="text-xl sm:text-2xl font-black text-slate-900 mb-1.5 sm:mb-2 group-hover:text-emerald-600 transition-colors">Terminology Cards</h2>
+          <p class="text-xs sm:text-sm font-medium text-slate-500 mb-4 sm:mb-6 leading-relaxed">Master bilingual EN/KR technical glossary flashcards with instant practice quiz mode.</p>
+        </div>
+        <div class="flex items-center justify-between pt-3 sm:pt-4 border-t border-slate-100">
+          <span class="text-[11px] sm:text-xs font-extrabold uppercase text-slate-400">Weeks 1 &ndash; 14</span>
+          <span class="text-xs sm:text-sm font-black text-emerald-600">Study Cards &#8594;</span>
         </div>
       </button>
     </div>
@@ -162,8 +179,11 @@
 
   <!-- 5. 3D Flashcards UI -->
   <div id="fc" class="hidden w-full max-w-4xl mx-auto flex flex-col items-center fade">
-    <div class="w-full flex justify-between items-center mb-3 sm:mb-4 px-1">
-      <span class="text-xs sm:text-sm font-black text-slate-400 uppercase">Card <span id="fc-cur" class="text-indigo-600 text-base sm:text-lg">1</span> / <span id="fc-tot">0</span></span>
+    <div class="w-full flex justify-between items-center gap-2 mb-3 sm:mb-4 px-1">
+      <div class="flex items-center gap-2">
+        <span class="text-xs sm:text-sm font-black text-slate-400 uppercase">Card <span id="fc-cur" class="text-indigo-600 text-base sm:text-lg">1</span> / <span id="fc-tot">0</span></span>
+        <button id="fc-shuf" type="button" title="Shuffle Cards" class="text-[11px] sm:text-xs font-extrabold text-slate-500 hover:text-indigo-600 bg-white border border-slate-200 hover:border-indigo-200 px-2.5 py-1 rounded-full shrink-0">&#8646; Shuffle</button>
+      </div>
       <span class="text-[11px] sm:text-xs font-black text-indigo-600 bg-indigo-50 px-3 py-1 rounded-full">
         <span class="sm:hidden">Tap to flip &bull; Swipe</span>
         <span class="hidden sm:inline">Tap card / Space to flip</span>
@@ -173,7 +193,7 @@
       <div id="fc-in" class="relative w-full h-full flip3d rounded-3xl shadow-xl">
         <div class="fc-face bf-hide p-5 sm:p-10 text-center bg-white rounded-3xl border-2 border-slate-100">
           <div class="w-full h-full overflow-y-auto no-sb flex flex-col justify-center items-center">
-            <span class="w-10 h-10 sm:w-12 sm:h-12 bg-indigo-50 text-indigo-600 rounded-2xl flex items-center justify-center font-black text-xl sm:text-2xl mb-3 sm:mb-4 shrink-0">?</span>
+            <span id="fc-ico" class="px-3 min-w-[40px] h-10 sm:h-12 bg-indigo-50 text-indigo-600 rounded-2xl flex items-center justify-center font-black text-base sm:text-xl mb-3 sm:mb-4 shrink-0">?</span>
             <h2 id="fc-qe" class="text-base sm:text-3xl font-black text-slate-800 mb-2 sm:mb-3 leading-snug break-words"></h2>
             <h3 id="fc-qk" class="text-xs sm:text-base text-slate-400 font-bold leading-relaxed break-words"></h3>
           </div>
@@ -181,14 +201,14 @@
         <div class="fc-face bf-hide rot180 p-4 sm:p-10 bg-gradient-to-br from-indigo-50 to-blue-50 rounded-3xl border-4 border-indigo-100">
           <div class="w-full h-full overflow-y-auto no-sb flex flex-col justify-center">
             <div class="text-center mb-4 sm:mb-5">
-              <p class="text-[11px] sm:text-xs font-black text-indigo-400 uppercase tracking-widest mb-1.5">Correct Answer</p>
+              <p id="fc-albl" class="text-[11px] sm:text-xs font-black text-indigo-400 uppercase tracking-widest mb-1.5">Correct Answer</p>
               <div class="bg-white inline-block px-4 py-2.5 sm:px-5 sm:py-3 rounded-2xl shadow-sm border border-indigo-100 max-w-full">
                 <h2 id="fc-ae" class="text-base sm:text-2xl font-black text-indigo-900 leading-tight break-words"></h2>
                 <h3 id="fc-ak" class="text-xs sm:text-sm font-bold text-indigo-400 mt-0.5 break-words"></h3>
               </div>
             </div>
             <div class="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-100 text-left">
-              <p class="text-[11px] sm:text-xs font-black text-amber-500 uppercase tracking-widest mb-1.5 sm:mb-2">&#9889; MAIA's Analysis</p>
+              <p id="fc-elbl" class="text-[11px] sm:text-xs font-black text-amber-500 uppercase tracking-widest mb-1.5 sm:mb-2">&#9889; MAIA's Analysis</p>
               <p id="fc-ee" class="text-xs sm:text-base font-bold text-slate-800 mb-1.5 leading-relaxed break-words"></p>
               <p id="fc-ek" class="text-xs sm:text-sm font-semibold text-slate-500 leading-relaxed break-words"></p>
             </div>
@@ -226,8 +246,9 @@
 'use strict';
 // GitHub Raw JSON Sources
 const REPOS={
-  midterms:{url:"https://raw.githubusercontent.com/yjmechray/Mechatronics/refs/heads/main/Mechatronics_Midterms.json",key:"Mechatronics Midterms"},
-  finals:{url:"https://raw.githubusercontent.com/yjmechray/Mechatronics/refs/heads/main/Mechatronics_Finals.json",key:"Mechatronics Finals"}
+  midterms:{url:"https://raw.githubusercontent.com/yjmechray/Mechatronics/refs/heads/main/Mechatronics_Midterms.json",key:"Mechatronics Midterms",lbl:"Midterms",cls:"m",badge:"bg-blue-100 text-blue-700",tag:"bg-blue-600"},
+  finals:{url:"https://raw.githubusercontent.com/yjmechray/Mechatronics/refs/heads/main/Mechatronics_Finals.json",key:"Mechatronics Finals",lbl:"Finals",cls:"f",badge:"bg-indigo-100 text-indigo-700",tag:"bg-indigo-600"},
+  glossary:{url:"https://raw.githubusercontent.com/yjmechray/Mechatronics/refs/heads/main/Mechatronics_Glossary.json",key:"Mechatronics Glossary",lbl:"Glossary",cls:"g",badge:"bg-emerald-100 text-emerald-700",tag:"bg-emerald-600"}
 };
 
 const app=document.getElementById('maia-app');
@@ -268,7 +289,12 @@ function parseLang(raw){
 
 // Fetch selected term JSON from GitHub
 async function loadData(){
-  const cfg=REPOS[term],lbl=term==='finals'?'Finals':'Midterms';
+  const cfg=REPOS[term],lbl=cfg.lbl;
+  if(!cfg.url||cfg.url.includes('PASTE_YOUR_')){
+    $('err-h').textContent=`${lbl} Repo Not Linked Yet`;
+    $('err-msg').textContent=`Upload Mechatronics_Glossary.json to your new GitHub repo, then paste its raw GitHub URL into REPOS.glossary.url inside this HTML block.`;
+    showView('err',false);return;
+  }
   $('load-txt').textContent=`MAIA is loading Mechatronics (${lbl})...`;
   showView('load',false);
   try{
@@ -281,9 +307,8 @@ async function loadData(){
     const wks=Object.keys(data);
     if(!wks.length)throw new Error('Empty dataset');
     wk=wks[0];ls=Object.keys(data[wk])[0]||null;
-    const isF=term==='finals';
     $('term-badge').textContent=lbl;
-    $('term-badge').className=`text-[10px] sm:text-xs font-black uppercase px-2.5 py-0.5 rounded-full shrink-0 ${isF?'bg-indigo-100 text-indigo-700':'bg-blue-100 text-blue-700'}`;
+    $('term-badge').className=`text-[10px] sm:text-xs font-black uppercase px-2.5 py-0.5 rounded-full shrink-0 ${cfg.badge}`;
     renderNav();startSession(true);
   }catch(e){
     $('err-h').textContent='Connection Error';
@@ -294,7 +319,7 @@ async function loadData(){
 
 // Render compact W1/W2/W3 pills, external week title strip, and lesson tabs
 function renderNav(){
-  const isF=term==='finals',aCls=isF?'act-f':'act-m';
+  const cfg=REPOS[term],aCls='act-'+cfg.cls;
   const wNav=$('wk-nav'),lNav=$('ls-nav');
   wNav.innerHTML='';lNav.innerHTML='';
   let actW=null,actL=null;
@@ -308,7 +333,7 @@ function renderNav(){
       actW=b;
       $('wk-bar').classList.remove('hidden');
       $('wk-tag').textContent=p.s;
-      $('wk-tag').className=`text-[10px] sm:text-[11px] font-black uppercase px-2 py-0.5 rounded-md text-white shrink-0 mt-0.5 sm:mt-0 ${isF?'bg-indigo-600':'bg-blue-600'}`;
+      $('wk-tag').className=`text-[10px] sm:text-[11px] font-black uppercase px-2 py-0.5 rounded-md text-white shrink-0 mt-0.5 sm:mt-0 ${cfg.tag}`;
       $('wk-desc').textContent=p.t;
       const cnt=Object.values(data[k]||{}).reduce((s,a)=>s+(Array.isArray(a)?a.length:0),0);
       $('wk-cnt').textContent=`${cnt} ${cnt===1?'item':'items'}`;
@@ -320,7 +345,7 @@ function renderNav(){
     b.className=`ls-tab snap-start whitespace-nowrap pb-2.5 pt-1 text-xs sm:text-sm font-bold flex items-center gap-1.5 border-b-[3px] border-transparent ${act?aCls:'text-slate-400 hover:text-slate-700'}`;
     const sp1=document.createElement('span');sp1.textContent=k;
     const sp2=document.createElement('span');sp2.textContent=cnt;
-    sp2.className=`text-[10px] font-black px-1.5 py-0.5 rounded-md ${act?(isF?'bg-indigo-100 text-indigo-700':'bg-blue-100 text-blue-700'):'bg-slate-100 text-slate-400'}`;
+    sp2.className=`text-[10px] font-black px-1.5 py-0.5 rounded-md ${act?cfg.badge:'bg-slate-100 text-slate-400'}`;
     b.append(sp1,sp2);
     b.onclick=()=>{if(ls===k)return;ls=k;renderNav();startSession(true);};
     lNav.appendChild(b);
@@ -329,8 +354,26 @@ function renderNav(){
   requestAnimationFrame(()=>{centerTab(wNav,actW);centerTab(lNav,actL);});
 }
 
+// Convert glossary {k, e, d} items into quiz items when Quiz Mode is toggled
+function normItems(raw){
+  if(!raw.length||raw[0].d===undefined)return raw.slice();
+  const wkPool=Object.values(data[wk]||{}).flat().filter(x=>x&&x.d!==undefined);
+  const allPool=wkPool.length>=4?wkPool:Object.values(data).flatMap(w=>Object.values(w||{}).flat()).filter(x=>x&&x.d!==undefined);
+  return raw.map(item=>{
+    const dist=allPool.filter(x=>x.e!==item.e).sort(()=>Math.random()-.5).slice(0,3);
+    const opts=[item,...dist].sort(()=>Math.random()-.5);
+    return{
+      isG:true,tE:item.e,tK:item.k,tD:item.d,
+      qE:item.d,qK:'알맞은 메카트로닉스 전문용어를 선택하세요.',
+      o:opts.map(x=>({en:x.e,ko:x.k})),
+      a:opts.findIndex(x=>x.e===item.e),
+      eE:`${item.e} (${item.k}) — ${item.d}`,eK:''
+    };
+  });
+}
+
 function startSession(ordered){
-  qs=((data[wk]&&data[wk][ls])||[]).slice();
+  qs=normItems((data[wk]&&data[wk][ls])||[]);
   if(!ordered)for(let i=qs.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[qs[i],qs[j]]=[qs[j],qs[i]];}
   qi=0;sc=0;ans=false;
   const p=parseWk(wk,Math.max(Object.keys(data).indexOf(wk),0));
@@ -385,11 +428,27 @@ function pick(idx){
 
 function renderFC(){
   flipped=false;$('fc-in').classList.remove('rot180');
-  const q=qs[qi],a=parseLang((q.o||[])[q.a]||'');
+  const q=qs[qi];
   $('fc-cur').textContent=qi+1;
-  $('fc-qe').textContent=q.qE||'';$('fc-qk').textContent=q.qK||'';$('fc-qk').classList.toggle('hidden',!q.qK);
-  $('fc-ae').textContent=a.e;$('fc-ak').textContent=a.k;$('fc-ak').classList.toggle('hidden',!a.k);
-  $('fc-ee').textContent=q.eE||'';$('fc-ek').textContent=q.eK||'';$('fc-ek').classList.toggle('hidden',!q.eK);
+  if(q.isG){
+    $('fc-ico').textContent='TERM';
+    $('fc-ico').className='px-3.5 h-9 sm:h-10 bg-emerald-50 text-emerald-600 rounded-xl flex items-center justify-center font-black text-xs sm:text-sm tracking-widest mb-3 sm:mb-4 shrink-0';
+    $('fc-qe').textContent=q.tE||'';
+    $('fc-qk').textContent=q.tK||'';$('fc-qk').classList.toggle('hidden',!q.tK);
+    $('fc-albl').textContent='Terminology';
+    $('fc-ae').textContent=q.tE||'';$('fc-ak').textContent=q.tK||'';$('fc-ak').classList.toggle('hidden',!q.tK);
+    $('fc-elbl').textContent='Engineering Definition';
+    $('fc-ee').textContent=q.tD||'';$('fc-ek').textContent='';$('fc-ek').classList.add('hidden');
+  }else{
+    const a=parseLang((q.o||[])[q.a]||'');
+    $('fc-ico').textContent='?';
+    $('fc-ico').className='w-10 h-10 sm:w-12 sm:h-12 bg-indigo-50 text-indigo-600 rounded-2xl flex items-center justify-center font-black text-xl sm:text-2xl mb-3 sm:mb-4 shrink-0';
+    $('fc-qe').textContent=q.qE||'';$('fc-qk').textContent=q.qK||'';$('fc-qk').classList.toggle('hidden',!q.qK);
+    $('fc-albl').textContent='Correct Answer';
+    $('fc-ae').textContent=a.e;$('fc-ak').textContent=a.k;$('fc-ak').classList.toggle('hidden',!a.k);
+    $('fc-elbl').textContent='⚡ MAIA\'s Analysis';
+    $('fc-ee').textContent=q.eE||'';$('fc-ek').textContent=q.eK||'';$('fc-ek').classList.toggle('hidden',!q.eK);
+  }
   $('fc-prev').disabled=qi===0;
   $('fc-next').textContent=qi===qs.length-1?'Finish Cards':'Next Card';
 }
@@ -424,13 +483,15 @@ function syncModeBtn(){
 }
 
 function init(){
-  $('go-mid').onclick=()=>{term='midterms';loadData();};
-  $('go-fin').onclick=()=>{term='finals';loadData();};
+  $('go-mid').onclick=()=>{term='midterms';fcMode=false;syncModeBtn();loadData();};
+  $('go-fin').onclick=()=>{term='finals';fcMode=false;syncModeBtn();loadData();};
+  $('go-glo').onclick=()=>{term='glossary';fcMode=true;syncModeBtn();loadData();};
   $('home-btn').onclick=()=>showView('land',false);
   $('err-home').onclick=()=>showView('land',false);
   $('retry-btn').onclick=loadData;
   $('mode-btn').onclick=()=>{fcMode=!fcMode;syncModeBtn();startSession(true);};
   $('shuf-btn').onclick=()=>startSession(false);
+  $('fc-shuf').onclick=()=>startSession(false);
   $('next-btn').onclick=()=>{if(qi<qs.length-1){qi++;renderQ();if(window.scrollY>100)window.scrollTo({top:0,behavior:'smooth'});}else showRes();};
   const fb=$('flip-box');
   fb.onclick=()=>{if(swiped){swiped=false;return;}flipFC();};
